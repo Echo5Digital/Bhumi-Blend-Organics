@@ -37,6 +37,7 @@ const sections: PolicySection[] = [
 export default function ShippingPolicyPage() {
   return (
     <PolicyPage
+      schema={{ path: "/shipping-and-delivery-policy", name: "Shipping Policy", description: metadata.description ?? "" }}
       title="Shipping Policy : Terms and Conditions"
       sections={sections}
       gapAfterList={54}

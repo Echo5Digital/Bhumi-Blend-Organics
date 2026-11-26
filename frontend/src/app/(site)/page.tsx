@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { HeroBanner } from "@/components/HeroBanner";
 import { HeroSlider } from "@/components/HeroSlider";
 import { IngredientTicker } from "@/components/IngredientTicker";
+import { PageSchema } from "@/components/PageSchema";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { SerumVideoBanner } from "@/components/SerumVideoBanner";
 import { ShopByConcern } from "@/components/ShopByConcern";
@@ -15,6 +16,12 @@ import { WhyChoose } from "@/components/WhyChoose";
 export default function Home() {
   return (
     <div className="flex flex-col">
+      <PageSchema
+        path="/"
+        name="Bhumi Blend | Ayurvedic Organic Skin Care Products"
+        description="Shop Bhumi Blend for authentic Kerala Ayurvedic beauty products, including herbal hair oils, natural shampoos, aloe vera gel and saffron face creams."
+        image="/cover-page-4-1-1-scaled.jpg"
+      />
       {/* Hero banner. Phones (below 768px) keep the original slider with its
           portrait banners; tablet and desktop get the photo carousel with the
           headline text. Only one is visible at a time (the other is

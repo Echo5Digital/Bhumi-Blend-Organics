@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
 import { Footer } from "@/components/Footer";
+import { PageSchema } from "@/components/PageSchema";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { getContact } from "@/lib/catalog";
 
@@ -72,6 +73,13 @@ async function ContactContent() {
   const contact = await getContact();
   return (
     <>
+      <PageSchema
+        path="/contact-us"
+        name="Contact Us"
+        description={metadata.description ?? ""}
+        type="ContactPage"
+        crumbs={[{ name: "Contact Us", path: "/contact-us" }]}
+      />
       <main>
         {/* Banner: details on the page's cream at the left, the photo on the
             right fading into it from 1024px; photo on top below that. */}

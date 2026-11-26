@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CheckoutView } from "@/components/checkout/CheckoutView";
 import { Footer } from "@/components/Footer";
+import { PageSchema } from "@/components/PageSchema";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { getCatalogue } from "@/lib/catalog";
 
@@ -23,6 +24,7 @@ async function Checkout() {
 export default function CheckoutPage() {
   return (
     <>
+      <PageSchema path="/checkout" name="Checkout" description={metadata.description ?? ""} crumbs={[{ name: "Checkout", path: "/checkout" }]} />
       <main>
         <Suspense fallback={<PageSkeleton className="h-[70vh]" />}>
           <Checkout />

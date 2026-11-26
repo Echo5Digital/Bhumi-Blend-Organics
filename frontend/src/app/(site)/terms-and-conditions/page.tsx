@@ -40,6 +40,7 @@ const sections: PolicySection[] = [
 export default function TermsAndConditionsPage() {
   return (
     <PolicyPage
+      schema={{ path: "/terms-and-conditions", name: "Terms and Conditions", description: metadata.description ?? "" }}
       title="Terms and Conditions"
       intro="Welcome to Bhumi Blend. By using our website, you agree to the following terms and conditions:"
       sections={sections}

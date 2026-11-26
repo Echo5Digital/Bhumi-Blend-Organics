@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Montserrat } from "next/font/google";
 import { Footer } from "@/components/Footer";
+import { PageSchema } from "@/components/PageSchema";
 
 export const metadata: Metadata = {
   title: "Our Formula | Bhumi Blend Organics",
@@ -58,12 +59,19 @@ const onPhoto = "[text-shadow:0_1px_6px_rgba(130,85,10,0.4)]";
 export default function OurFormulaPage() {
   return (
     <>
+      <PageSchema
+        path="/our-formula"
+        name="Our Formula"
+        description={metadata.description ?? ""}
+        crumbs={[{ name: "Our Formula", path: "/our-formula" }]}
+      />
       <main>
         {/* ───────── Hero: golden-leaves photo with the headline ───────── */}
         <section className="relative flex min-h-[320px] items-center overflow-hidden bg-[#f7dba3] sm:min-h-[362px]">
           <Image
             src="/banerH.webp"
-            alt=""
+            alt="Clean beauty products India: golden leaves on a warm amber background, behind the Bhumi Blend formula promise"
+            aria-hidden="true"
             fill
             sizes="100vw"
             loading="eager"
@@ -134,7 +142,8 @@ export default function OurFormulaPage() {
           <div className="absolute inset-x-0 top-0 h-[200px] sm:h-[240px] xl:inset-y-0 xl:h-auto">
             <Image
               src="/baner-F-scaled.webp"
-              alt=""
+              alt="Natural skin care products: delicate white dried flowers on a soft cream background"
+              aria-hidden="true"
               fill
               sizes="100vw"
               // A 40 KB webp: served as-is so it isn't re-compressed.

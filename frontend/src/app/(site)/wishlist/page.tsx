@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Footer } from "@/components/Footer";
+import { PageSchema } from "@/components/PageSchema";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { WishlistView } from "@/components/WishlistView";
 import { getCatalogue } from "@/lib/catalog";
@@ -18,6 +19,7 @@ async function Wishlist() {
 export default function WishlistPage() {
   return (
     <>
+      <PageSchema path="/wishlist" name="Wishlist" description={metadata.description ?? ""} crumbs={[{ name: "Wishlist", path: "/wishlist" }]} />
       <main>
         <Suspense fallback={<PageSkeleton className="h-[60vh]" />}>
           <Wishlist />

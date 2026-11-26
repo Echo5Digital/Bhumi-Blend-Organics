@@ -6,10 +6,13 @@ import { Suspense, type CSSProperties } from "react";
 import { CategoryIngredients } from "@/components/CategoryIngredients";
 import { CategoryWhyChoose } from "@/components/CategoryWhyChoose";
 import { Footer } from "@/components/Footer";
+import { PageSchema } from "@/components/PageSchema";
 import { ShopProducts } from "@/components/ShopProducts";
 import { TrustBar } from "@/components/TrustBar";
 import { categories, categoryFromAdmin, getCategory, type Category } from "@/data/categories";
+import { categoryKeyword } from "@/data/imageAlt";
 import { getCategories, getCategoryProducts } from "@/lib/catalog";
+import { itemListId, itemListNode, productListItems } from "@/lib/schema";
 
 export function generateStaticParams() {
   return categories.map((category) => ({ slug: category.slug }));
@@ -166,16 +169,27 @@ async function CategoryContent({
   if (!category) notFound();
   // The banner and wording are this page's design; the products in it come from the backend.
   const products = await getCategoryProducts(slug);
+  const path = `/product-category/${slug}`;
 
   return (
     <>
+      <PageSchema
+        path={path}
+        name={category.listHeading}
+        description={category.metaDescription}
+        type="CollectionPage"
+        image={category.bannerImage || undefined}
+        crumbs={[{ name: category.listHeading, path }]}
+        mainEntity={itemListId(path)}
+        nodes={[itemListNode(path, productListItems(products))]}
+      />
       <CategoryBanner category={category} />
       <TrustBar />
       {/* The page already pads scrolling for the sticky header (globals.css). */}
       <div id="products">
         <ShopProducts products={products} heading={category.listHeading} />
       </div>
-      {category.ingredients && <CategoryIngredients section={category.ingredients} />}
+      {category.ingredients && <CategoryIngredients section={category.ingredients} keyword={categoryKeyword[category.slug]} />}
       {category.whyChoose && <CategoryWhyChoose section={category.whyChoose} />}
     </>
   );

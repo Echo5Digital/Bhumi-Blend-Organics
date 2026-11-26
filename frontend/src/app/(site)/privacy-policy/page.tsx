@@ -46,6 +46,7 @@ const sections: PolicySection[] = [
 export default function PrivacyPolicyPage() {
   return (
     <PolicyPage
+      schema={{ path: "/privacy-policy", name: "Privacy Policy", description: metadata.description ?? "" }}
       title="Privacy Policy"
       intro="At Bhumi Blend, we value your privacy and are committed to protecting your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your data when you visit our website."
       sections={sections}

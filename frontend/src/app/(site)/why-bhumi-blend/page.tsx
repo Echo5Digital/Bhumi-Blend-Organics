@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
+import { PageSchema } from "@/components/PageSchema";
 
 export const metadata: Metadata = {
   title: "Why Bhumi Blend | Bhumi Blend Organics",
@@ -21,6 +22,14 @@ const rowImageSizes = "(min-width: 1024px) 549px, 100vw";
 export default function WhyBhumiBlendPage() {
   return (
     <>
+      <PageSchema
+        path="/why-bhumi-blend"
+        name="Why Bhumi Blend"
+        description={metadata.description ?? ""}
+        type="AboutPage"
+        image="/bg_bb.jpg"
+        crumbs={[{ name: "Why Bhumi Blend", path: "/why-bhumi-blend" }]}
+      />
       <main className="bg-brand-cream">
         {/* ───────── Title band ───────── */}
         <section className="flex min-h-[140px] items-center justify-center bg-[#fbf3dd] px-6 sm:min-h-[198px]">
@@ -36,7 +45,7 @@ export default function WhyBhumiBlendPage() {
               <div className="relative aspect-3/2 overflow-hidden lg:aspect-1178/710">
                 <Image
                   src="/bg_bb.jpg"
-                  alt=""
+                  alt="Natural skin care products from Kerala: fresh mint, rosemary, sage and purple flowers on white marble"
                   fill
                   sizes="(min-width: 1242px) 1178px, 100vw"
                   loading="eager"
@@ -73,7 +82,7 @@ export default function WhyBhumiBlendPage() {
               </div>
               <Image
                 src="/Palmoil_BB.jpg"
-                alt="Red palm fruits, two of them cut open"
+                alt="Organic skin care products made with real ingredients: red palm fruits, two of them cut open"
                 width={658}
                 height={494}
                 sizes={rowImageSizes}
@@ -85,7 +94,8 @@ export default function WhyBhumiBlendPage() {
             <section className="relative flex items-center justify-center overflow-hidden bg-[#f7dba3] px-4 py-10 sm:py-20">
               <Image
                 src="/about_bg_1.jpg"
-                alt=""
+                alt="Ayurvedic skincare India: a stem of golden grass against a warm amber background, behind the Bhumi Blend formula"
+                aria-hidden="true"
                 fill
                 sizes="(min-width: 1242px) 1178px, 100vw"
                 // A cropped photo: served as-is so the crop stays sharp.
@@ -114,7 +124,7 @@ export default function WhyBhumiBlendPage() {
             <section className="grid items-center gap-6 bg-[#faf6ee] px-4 py-10 lg:grid-cols-2 lg:gap-5 lg:px-[30px] lg:py-[50px]">
               <Image
                 src="/BB_abtus1.jpg"
-                alt="Fresh green leaves"
+                alt="Best Ayurvedic skin care products, where Ayurveda meets modern science: fresh green leaves"
                 width={580}
                 height={520}
                 sizes={rowImageSizes}
@@ -146,7 +156,7 @@ export default function WhyBhumiBlendPage() {
               </div>
               <Image
                 src="/BB_abtus.jpg"
-                alt="Yellow flower petals"
+                alt="Clean beauty products India, free from parabens, sulfates and artificial fragrance: yellow flower petals"
                 width={650}
                 height={500}
                 sizes={rowImageSizes}

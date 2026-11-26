@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
 import { Footer } from "@/components/Footer";
+import { PageSchema } from "@/components/PageSchema";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { ShopProducts } from "@/components/ShopProducts";
 import { getCatalogue } from "@/lib/catalog";
+import { itemListId, itemListNode, productListItems } from "@/lib/schema";
 
 export const metadata: Metadata = {
   title: "Shop - Bhumi Blend Organics",
@@ -14,7 +16,22 @@ export const metadata: Metadata = {
 // The products are read behind <Suspense> so a cold cache never blocks the page
 // (the banner above them shows straight away).
 async function ShopGrid() {
-  return <ShopProducts products={await getCatalogue()} />;
+  const products = await getCatalogue();
+  return (
+    <>
+      <PageSchema
+        path="/shop"
+        name="Shop"
+        description="Discover the complete Bhumi Blend Organics collection — crafted with nature, powered by Ayurveda."
+        type="CollectionPage"
+        image="/shop-banner-copy-1.jpg"
+        crumbs={[{ name: "Shop", path: "/shop" }]}
+        mainEntity={itemListId("/shop")}
+        nodes={[itemListNode("/shop", productListItems(products))]}
+      />
+      <ShopProducts products={products} />
+    </>
+  );
 }
 
 export default function ShopPage() {
@@ -26,7 +43,7 @@ export default function ShopPage() {
         <section className="relative isolate h-[270px] overflow-hidden bg-[#4a3b36] md:h-[400px]">
           <Image
             src="/shop-banner-copy-1.jpg"
-            alt=""
+            alt="Shop the best natural skincare brand India: a jar of Bhumi Blend Pure Aloe Healing Gel in swirls of brown satin beside a smiling woman with curly hair"
             fill
             priority
             sizes="100vw"

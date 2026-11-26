@@ -8,11 +8,14 @@ import { ProductCard } from "@/components/ProductCard";
 import { Reveal } from "@/components/Reveal";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { CheckIcon, StarIcon } from "@/components/product/ProductIcons";
+import { PageSchema } from "@/components/PageSchema";
 import { ProductReviews } from "@/components/product/ProductReviews";
 import { ProductTabs } from "@/components/product/ProductTabs";
 import { PurchasePanel } from "@/components/product/PurchasePanel";
+import { galleryFirstAlt } from "@/data/imageAlt";
 import type { ProductDetail } from "@/data/productDetails";
 import { getCatalogue, getProductPage } from "@/lib/catalog";
+import { faqNode, productId, productNode } from "@/lib/schema";
 
 const rupees = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -140,15 +143,37 @@ async function ProductContent({
   ) : null;
   const reviewLabel = `${rating.count} customer ${rating.count === 1 ? "review" : "reviews"}`;
 
+  const path = `/product/${slug}`;
+
   return (
     <>
+      {/* What search engines are told: the product (price, stock, photos, rating) and its questions. */}
+      <PageSchema
+        path={path}
+        name={name}
+        description={detail.seoDescription?.trim() || detail.description[0] || detail.summary || name}
+        type="ItemPage"
+        image={product.image}
+        crumbs={[
+          { name: "Shop", path: "/shop" },
+          { name, path },
+        ]}
+        mainEntity={productId(slug)}
+        nodes={[productNode(product, detail), faqNode(path, detail.faqs ?? [])]}
+      />
       {/* ───────── Gallery + product summary ───────── */}
       <section>
         <div className="mx-auto grid max-w-[1290px] gap-10 px-5 py-8 sm:px-6 md:py-12 lg:grid-cols-2 lg:gap-16 lg:py-16">
           {/* min-w-0: lets this grid column shrink to the screen, so a long
               scrolling thumbnail strip can't widen the whole page. */}
           <div className="mx-auto w-full max-w-[520px] min-w-0 lg:mx-0">
-            <ProductGallery images={detail.gallery} productName={name} />
+            {/* The first photo is the product shot: its description is led by the product's search keyword. */}
+            <ProductGallery
+              images={detail.gallery.map((image, index) =>
+                index === 0 ? { ...image, alt: galleryFirstAlt(detail.slug, image.alt) } : image,
+              )}
+              productName={name}
+            />
           </div>
 
           <div className="flex min-w-0 flex-col">
@@ -246,7 +271,7 @@ async function ProductContent({
                 {bundleItems.map(({ item, quantity, hasPage }) => (
                   <li key={item.slug} className="flex items-center gap-4 px-4 py-3">
                     <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg ring-1 ring-[#eadcb6]">
-                      <Image src={item.image} alt="" fill sizes="56px" className="object-cover" />
+                      <Image src={item.image} alt={item.name} fill sizes="56px" className="object-cover" />
                     </span>
                     <span className="min-w-0 flex-1 font-system text-[15px] leading-snug text-[#222]">
                       {quantity} ×{" "}
@@ -452,7 +477,7 @@ async function ProductContent({
                               <div className="relative aspect-[3/2] w-full shrink-0 overflow-hidden rounded-2xl sm:h-[152px] sm:w-[228px]">
                                 <Image
                                   src={ingredient.image}
-                                  alt={ingredient.name}
+                                  alt={`${ingredient.name}, a key ingredient of ${name}`}
                                   fill
                                   sizes="(min-width: 640px) 228px, 100vw"
                                   className="object-cover"
@@ -491,7 +516,7 @@ async function ProductContent({
                     <Reveal className="mt-16 flex flex-col items-center text-center md:mt-20">
                       <Image
                         src="/orgnc_icon.png"
-                        alt="100% Organic"
+                        alt="100% organic badge: Bhumi Blend organic skin care products"
                         width={250}
                         height={212}
                         className="h-auto w-[104px] drop-shadow-[0_8px_12px_rgba(90,60,10,0.25)] sm:w-[124px]"
@@ -513,7 +538,7 @@ async function ProductContent({
                           >
                             <Image
                               src={item.image}
-                              alt=""
+                              alt={`${item.label} icon`}
                               width={100}
                               height={100}
                               className="h-[80px] w-[80px] sm:h-[92px] sm:w-[92px]"

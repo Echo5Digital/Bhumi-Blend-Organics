@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
+import { PageSchema } from "@/components/PageSchema";
 import { blogPageSize, blogPosts, type BlogPost } from "@/data/blog";
 import { blogPostHref } from "@/data/blogArticles";
+import { BLOG_PATH, blogNode, cleanTitle, itemListId, itemListNode } from "@/lib/schema";
 
 // One page of the blog list: the banner, ten post cards and the page selector. Page 1 is /blog;
 // page N is a tiny page file at src/app/(site)/blog/page/N/page.tsx that calls these two
@@ -26,16 +28,19 @@ const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZon
 const frames = [
   {
     src: "/2026-06-30-dandruff-shampoo-4e486e.webp",
+    alt: "Natural shampoo for dandruff India: Bhumi Blend Aloe Pure Shampoo and Pure Leaf Aloe Conditioner on a marble bathroom counter with aloe and lavender",
     position: "50% 50%",
     className: "bottom-0 left-0 h-[78%] w-[30%]",
   },
   {
     src: "/2026-09-02-vitamin-c-serum-for-pigmentation-ae9561.webp",
+    alt: "Vitamin C serum for pigmentation: Bhumi Blend Vitamin C Face Serum with green plums and chamomile flowers, from the Post-Monsoon Skin Reset post",
     position: "8% 50%",
     className: "top-0 left-[33%] h-full w-[34%]",
   },
   {
     src: "/Serum-Blog-poster-6-b-2048x955.jpg",
+    alt: "Ayurvedic anti-aging cream India: before and after faces beside Bhumi Blend Anti-Ageing Cream with lavender, shea butter and red sandalwood",
     position: "78% 50%",
     className: "right-0 bottom-0 h-[78%] w-[30%]",
   },
@@ -77,7 +82,7 @@ function Banner() {
             >
               <Image
                 src={frame.src}
-                alt=""
+                alt={frame.alt}
                 fill
                 sizes="(min-width: 1024px) 600px, 440px"
                 loading="eager"
@@ -119,7 +124,7 @@ function BlogCard({ post, first }: { post: BlogPost; first: boolean }) {
       <Link href={href} tabIndex={-1} aria-hidden="true" className="relative block aspect-850/470 overflow-hidden bg-[#f6efdc]">
         <Image
           src={post.image}
-          alt=""
+          alt={post.title}
           fill
           sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
           loading={first ? "eager" : "lazy"}
@@ -206,8 +211,27 @@ function Pagination({ page }: { page: number }) {
 
 export function BlogListPage({ page }: { page: number }) {
   const posts = blogPosts.slice((page - 1) * blogPageSize, page * blogPageSize);
+  const path = pageHref(page);
   return (
     <>
+      {/* For search engines: this page of the blog and the posts on it, in order. */}
+      <PageSchema
+        path={path}
+        name={page === 1 ? "Blog" : `Blog – Page ${page}`}
+        description={blogListMetadata(page).description ?? ""}
+        type="CollectionPage"
+        crumbs={[{ name: "Blog", path: BLOG_PATH }, ...(page > 1 ? [{ name: `Page ${page}`, path }] : [])]}
+        mainEntity={itemListId(path)}
+        nodes={[
+          blogNode(),
+          itemListNode(
+            path,
+            posts
+              .filter((post) => blogPostHref(post.slug).startsWith("/"))
+              .map((post) => ({ name: cleanTitle(post.title), path: blogPostHref(post.slug), image: post.image })),
+          ),
+        ]}
+      />
       <main>
         <Banner />
         <section aria-label="Latest posts" className="bg-white">

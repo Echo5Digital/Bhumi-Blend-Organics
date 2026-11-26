@@ -33,6 +33,7 @@ const sections: PolicySection[] = [
 export default function CancellationAndRefundPolicyPage() {
   return (
     <PolicyPage
+      schema={{ path: "/cancellation-and-refund-policy", name: "Cancellation and Refund Policy", description: metadata.description ?? "" }}
       title="Cancellation and Refund Policy : Terms and Conditions"
       sections={sections}
       gapAfterList={34}

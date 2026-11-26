@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Footer } from "@/components/Footer";
+import { PageSchema } from "@/components/PageSchema";
 
 export type PolicySection = {
   heading: string;
@@ -24,7 +25,10 @@ export function PolicyPage({
   gapAfterText = 31,
   gapAfterIntro,
   bigTitle = false,
+  schema,
 }: {
+  /** What search engines are told about the page (see lib/schema.ts): its address, name and description. */
+  schema: { path: string; name: string; description: string };
   title: string;
   intro?: string;
   sections: PolicySection[];
@@ -35,12 +39,16 @@ export function PolicyPage({
 }) {
   return (
     <>
+      <PageSchema {...schema} crumbs={[{ name: schema.name, path: schema.path }]} />
       <main>
         <section className="relative overflow-hidden bg-[#fbf3dd]">
           <Image
             // The file name has a space in it.
             src={encodeURI("/bhumi shipping.jpeg")}
-            alt=""
+            // Only a cream silk background behind the text: described for search engines,
+            // hidden from screen readers.
+            alt="Cream silk with golden ribbons, the background of the Bhumi Blend policy pages"
+            aria-hidden="true"
             fill
             sizes="100vw"
             loading="eager"

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
+import { PageSchema } from "@/components/PageSchema";
 
 export const metadata: Metadata = {
   title: "Our Story | Bhumi Blend Organics",
@@ -107,6 +108,13 @@ function Divider() {
 export default function OurStoryPage() {
   return (
     <>
+      <PageSchema
+        path="/our-story"
+        name="Our Story"
+        description={metadata.description ?? ""}
+        type="AboutPage"
+        crumbs={[{ name: "Our Story", path: "/our-story" }]}
+      />
       <main>
         {/* Hero: the title sits on the photo's own cream side from 1024px; on
             phones and tablets the photo (cropped to the model) is on top and
@@ -115,7 +123,7 @@ export default function OurStoryPage() {
           <div className="relative aspect-[4/3] w-full sm:aspect-[2/1] lg:absolute lg:inset-0 lg:aspect-auto">
             <Image
               src="/baner-D-scaled.webp"
-              alt="A smiling woman with long curly hair, lit by soft window light"
+              alt="The Bhumi Blend story, a Kerala Ayurvedic skincare brand: a smiling woman with long curly hair, lit by soft window light"
               fill
               sizes="100vw"
               loading="eager"
@@ -150,7 +158,7 @@ export default function OurStoryPage() {
             <div className="relative aspect-[3/2] overflow-hidden rounded-[22px] shadow-[0_30px_60px_-34px_rgba(120,85,20,0.6)] ring-1 ring-[#C89B3C]/35">
               <Image
                 src={encodeURI("/baner-A-scaled (1).webp")}
-                alt="A woman with curly hair resting her head on her arm, a bottle of Bhumi Blend Botanical Hair Tonic by her shoulder"
+                alt="Ayurvedic hair tonic for hair growth: a woman with curly hair resting her head on her arm, a bottle of Bhumi Blend Botanical Hair Tonic by her shoulder"
                 fill
                 sizes="(min-width: 1024px) 560px, 100vw"
                 // A 57 KB WebP: served as-is so it isn't re-compressed.
@@ -305,7 +313,7 @@ export default function OurStoryPage() {
               >
                 <Image
                   src="/box-design-1B-copy-S-1755x2048.webp"
-                  alt="Bhumi Blend skin care: Vitamin C Face Serum, Revive + Under Eye Corrector, Radiance Elixir Brightening Gel and Anti-Ageing Cream on a mossy rock with saffron flowers and aloe"
+                  alt="Best Ayurvedic skin care products by Bhumi Blend: Vitamin C Face Serum, Revive + Under Eye Corrector, Radiance Elixir Brightening Gel and Anti-Ageing Cream on a mossy rock with saffron flowers and aloe"
                   fill
                   sizes="(min-width: 1024px) 28vw, 45vw"
                   className="object-cover object-bottom"
@@ -318,7 +326,7 @@ export default function OurStoryPage() {
               >
                 <Image
                   src="/box-design-3B-copy-H-1755x2048.webp"
-                  alt="Bhumi Blend hair care: Root Revival Hair Oil, Botanical Hair Tonic, Aloe Pure Shampoo and Pure Leaf Aloe Conditioner beside coconut, aloe, hibiscus and amla"
+                  alt="Kerala Ayurvedic hair oil and hair care by Bhumi Blend: Root Revival Hair Oil, Botanical Hair Tonic, Aloe Pure Shampoo and Pure Leaf Aloe Conditioner beside coconut, aloe, hibiscus and amla"
                   fill
                   sizes="(min-width: 1024px) 28vw, 45vw"
                   className="object-cover object-bottom"

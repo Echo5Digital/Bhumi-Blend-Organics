@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
+import { PageSchema } from "@/components/PageSchema";
 import { ingredientsPage as page } from "@/data/ingredients";
 
 export const metadata: Metadata = {
@@ -41,6 +42,13 @@ export default function IngredientsBenefitsPage() {
 
   return (
     <>
+      <PageSchema
+        path="/ingredients-benefits"
+        name="Ingredients & Benefits"
+        description={metadata.description ?? ""}
+        image={hero.image}
+        crumbs={[{ name: "Ingredients & Benefits", path: "/ingredients-benefits" }]}
+      />
       <main>
         {/* ───────── Intro: centred text, then the photo as a wide rounded strip ───────── */}
         <section className="bg-brand-cream px-4 pt-0 pb-12 sm:px-6 md:pt-16 md:pb-16">
@@ -171,7 +179,7 @@ export default function IngredientsBenefitsPage() {
             <div className="relative h-[150px] sm:h-[200px] lg:hidden">
               <Image
                 src={why.image}
-                alt=""
+                alt={why.imageAlt}
                 fill
                 sizes="100vw"
                 unoptimized
@@ -180,7 +188,7 @@ export default function IngredientsBenefitsPage() {
             </div>
             <Image
               src={why.image}
-              alt=""
+              alt={why.imageAlt}
               width={1500}
               height={282}
               sizes="1600px"

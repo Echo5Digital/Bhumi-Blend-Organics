@@ -4,10 +4,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { BlogCommentForm } from "@/components/BlogCommentForm";
+import { PageSchema } from "@/components/PageSchema";
 import { SimilarPosts } from "@/components/SimilarPosts";
 import { blogPosts } from "@/data/blog";
 import { relatedPosts } from "@/data/blogRelated";
 import { blogArticles, blogPostHref, type ArticleBlock } from "@/data/blogArticles";
+import { BLOG_PATH, blogNode, blogPostingNode, cleanTitle, faqNode } from "@/lib/schema";
+import { absoluteUrl } from "@/lib/site";
 
 // One blog article: the post's photo, a white card overlapping its lower edge with the title and
 // the article's blocks (data/blogArticles.ts; an article can end with a "tags" row, or with the
@@ -355,9 +358,25 @@ export function BlogArticlePage({ slug }: { slug: string }) {
     date: dateFormat.format(new Date(`${item.date}T00:00:00Z`)),
     dateTime: item.date,
   }));
+  // For search engines: the post, where it sits in the blog, and its questions and answers.
+  const path = `/${slug}`;
+  const title = cleanTitle(post.title);
+  const faq = blocks.find((block): block is Extract<ArticleBlock, { type: "faq" }> => block.type === "faq");
 
   return (
     <>
+      <PageSchema
+        path={path}
+        name={title}
+        description={blogArticleMetadata(slug).description ?? ""}
+        image={post.image}
+        crumbs={[
+          { name: "Blog", path: BLOG_PATH },
+          { name: title, path },
+        ]}
+        mainEntity={`${absoluteUrl(path)}#article`}
+        nodes={[blogNode(), blogPostingNode(post, path), faq ? faqNode(path, faq.items) : null]}
+      />
       <main className="overflow-x-clip bg-brand-cream">
         <article>
           {/* Photo 900px wide (948 less the side padding); the file is 850px, so don't go much wider. */}
@@ -365,7 +384,7 @@ export function BlogArticlePage({ slug }: { slug: string }) {
             <div className="relative aspect-850/470 overflow-hidden bg-[#f6efdc] shadow-[0_26px_50px_-34px_rgba(120,85,20,0.6)] sm:rounded-[22px]">
               <Image
                 src={post.image}
-                alt=""
+                alt={post.title}
                 fill
                 sizes="900px"
                 loading="eager"
