@@ -111,7 +111,7 @@ export function ProductGallery({
               {image.kind === "video" ? (
                 <>
                   {image.poster ? (
-                    <Image src={image.poster} alt="" fill sizes="80px" className="object-cover" />
+                    <Image src={image.poster} alt={image.alt} fill sizes="80px" className="object-cover" />
                   ) : (
                     // no still frame: the thumbnail is the video's first frame
                     <video
@@ -128,7 +128,7 @@ export function ProductGallery({
               ) : (
                 <Image
                   src={image.src}
-                  alt=""
+                  alt={image.alt}
                   fill
                   sizes="80px"
                   className={image.fit === "contain" ? "object-contain" : "object-cover"}

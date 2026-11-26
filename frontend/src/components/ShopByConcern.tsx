@@ -9,24 +9,28 @@ const concerns = [
     description: "Stronger, healthier hair",
     href: "/product-category/hair",
     image: "/hair-510x640.jpg",
+    alt: "Ayurvedic hair care products India: a woman in a white robe running her hand through her hair beside a bottle of Bhumi Blend Organic Root Revival Hair Oil",
   },
   {
     name: "Skin Care",
     description: "Clear, glowing skin",
     href: "/product-category/face",
     image: "/skin-510x640.jpg",
+    alt: "Best Ayurvedic skin care products: a woman holding a dropper of Bhumi Blend Vitamin C Face Serum to her cheek",
   },
   {
     name: "Body Care",
     description: "Deep nourishment for your skin",
     href: "/product-category/body",
     image: "/body-510x640.jpg",
+    alt: "Organic body care products India: a smiling woman smoothing body lotion over her shoulder",
   },
   {
     name: "Combos & Kits",
     description: "Complete care routines",
     href: "/product-category/combo",
     image: "/combo-510x640.jpg",
+    alt: "Organic beauty products online India: Bhumi Blend combos and kits of body lotion, hair oil, shampoo, soap and serum",
   },
 ];
 
@@ -86,7 +90,7 @@ export function ShopByConcern() {
                 >
                   <Image
                     src={concern.image}
-                    alt=""
+                    alt={concern.alt}
                     fill
                     sizes="(min-width: 1024px) 22vw, 46vw"
                     className="object-cover transition-transform duration-[1300ms] ease-out group-hover:scale-[1.08]"

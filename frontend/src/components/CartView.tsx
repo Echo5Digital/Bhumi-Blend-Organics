@@ -180,7 +180,7 @@ export function CartView({ catalogue }: { catalogue: Product[] }) {
                       >
                         <Image
                           src={product.image}
-                          alt=""
+                          alt={product.name}
                           fill
                           sizes="112px"
                           className="object-cover"

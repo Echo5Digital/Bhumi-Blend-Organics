@@ -47,7 +47,7 @@ const slides: Slide[] = [
   {
     id: "cover",
     src: "/cover-page-4-1-1-scaled.jpg",
-    alt: "A smiling woman with Bhumi Blend Aloevera Gel, Saffron Gel, Anti Ageing Cream and Rosemary Water",
+    alt: "Ayurvedic skincare India: a smiling woman with Bhumi Blend Aloevera Gel, Saffron Gel, Anti Ageing Cream and Rosemary Water",
     photo: "object-cover object-[58%_50%] md:object-center",
     scrim:
       "bg-[linear-gradient(90deg,rgba(28,20,11,0.82)_0%,rgba(28,20,11,0.64)_26%,rgba(28,20,11,0.2)_46%,transparent_60%)]",
@@ -59,7 +59,7 @@ const slides: Slide[] = [
   {
     id: "range",
     src: encodeURI("/Bhumi Blend Organics Product Collection-100kb.jpeg"),
-    alt: "The Bhumi Blend range: hair oil, shampoo, rosemary water, aloe vera and saffron gels, soaps, body lotion and creams around a gift box",
+    alt: "Organic beauty products online India: the Bhumi Blend range of hair oil, shampoo, rosemary water, aloe vera and saffron gels, soaps, body lotion and creams around a gift box",
     photo: "object-cover object-center lg:object-contain lg:object-right",
     scrim:
       "bg-[linear-gradient(90deg,#1c140b_0%,#1c140b_34%,rgba(28,20,11,0)_58%)]",
@@ -70,7 +70,7 @@ const slides: Slide[] = [
   {
     id: "skin",
     src: encodeURI("/Warm Skincare Beauty Portrait.png"),
-    alt: "A woman holding a jar of Bhumi Blend Anti-Ageing Cream beside her face, a smear of cream on her cheek",
+    alt: "Ayurvedic anti-aging cream India: a woman holding a jar of Bhumi Blend Anti-Ageing Cream beside her face, a smear of cream on her cheek",
     photo: "object-cover object-[60%_50%] lg:object-contain lg:object-right",
     scrim:
       "bg-[linear-gradient(90deg,#1c140b_0%,#1c140b_34%,rgba(28,20,11,0)_58%)]",

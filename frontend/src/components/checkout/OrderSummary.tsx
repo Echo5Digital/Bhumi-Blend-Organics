@@ -69,7 +69,7 @@ export function OrderSummary({
             <li key={product.slug} className="flex gap-4 py-2 first:pt-1">
               <div className="relative h-16 w-12 shrink-0">
                 <div className="relative h-full w-full overflow-hidden rounded-[3px] ring-1 ring-[#e6e6e6]">
-                  <Image src={product.image} alt="" fill sizes="48px" className="object-cover" />
+                  <Image src={product.image} alt={product.name} fill sizes="48px" className="object-cover" />
                 </div>
                 <span
                   aria-hidden="true"

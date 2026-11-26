@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/data/products";
+import { productHoverAlt, productImageAlt } from "@/data/imageAlt";
 import { getCollection } from "@/lib/catalog";
 import { Reveal } from "@/components/Reveal";
 import { Stars } from "@/components/Stars";
@@ -64,14 +65,14 @@ function EssentialCard({ product }: { product: Product }) {
         <Link href={href} tabIndex={-1} aria-hidden="true" className="absolute inset-0 block">
           <Image
             src={image}
-            alt={name}
+            alt={productImageAlt(slug, name)}
             fill
             sizes="(min-width: 1024px) 340px, 50vw"
             className="object-cover transition-transform duration-[1100ms] ease-out [@media(hover:hover)]:group-hover:scale-[1.04]"
           />
           <Image
             src={hoverImage}
-            alt=""
+            alt={productHoverAlt(name)}
             fill
             sizes="(min-width: 1024px) 340px, 50vw"
             className="object-cover [clip-path:inset(100%_0_0_0)] transition-[clip-path] duration-[800ms] ease-[cubic-bezier(0.65,0,0.25,1)] group-focus-within:[clip-path:inset(0_0_0_0)] [@media(hover:hover)]:group-hover:[clip-path:inset(0_0_0_0)]"

@@ -12,7 +12,7 @@ export const ingredientsPage = {
     // flat dark area that the layout crops away.
     image: "/bannerj.webp",
     imageAlt:
-      "A smiling woman with curly hair resting her chin on her hands beside Bhumi Blend Pure Leaf Aloe Conditioner and Root Revival Hair Oil",
+      "Ayurvedic hair care products India: a smiling woman with curly hair resting her chin on her hands beside Bhumi Blend Pure Leaf Aloe Conditioner and Root Revival Hair Oil",
   },
   coreHeading: "Core Ingredients & Benefits",
   ingredients: [
@@ -45,6 +45,7 @@ export const ingredientsPage = {
     // Plain cream panel with herbs and bottles along its right edge; its colour
     // is the image's own background so the two blend.
     image: "/banerG.webp",
+    imageAlt: "Organic skin care products from Ayurveda: herbs and amber bottles of botanical oils on a cream background",
     points: [
       { lead: "No harmful chemicals", text: " (SLS, parabens, artificial fragrances)" },
       { text: "Handcrafted in Kerala with ethically sourced ingredients" },

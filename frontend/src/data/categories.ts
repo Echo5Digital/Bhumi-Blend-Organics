@@ -79,7 +79,7 @@ export const categories: Category[] = [
     ctaLabel: "Shop Hair Care",
     bannerImage: "/bhumihaircare.jpeg",
     bannerAlt:
-      "A woman with long dark hair applying Ayurvedic hair oil to her scalp with a dropper, surrounded by coconut, amla, herbs and a stone mortar",
+      "Ayurvedic hair care products India: a woman with long dark hair applying Ayurvedic hair oil to her scalp with a dropper, surrounded by coconut, amla, herbs and a stone mortar",
     bannerFocus: "62% 6%",
     bannerPhotoLeft: 0,
     listHeading: "Haircare Products",
@@ -130,7 +130,7 @@ export const categories: Category[] = [
     // the middle and right, so the photo sits on the right 60% of the banner.
     bannerImage: encodeURI("/Warm Skincare Beauty Portrait.png"),
     bannerAlt:
-      "A woman holding a jar of Bhumi Blend Anti-Ageing Cream beside her face, a smear of cream on her cheek",
+      "Ayurvedic skincare India: a woman holding a jar of Bhumi Blend Anti-Ageing Cream beside her face, a smear of cream on her cheek",
     bannerFocus: "70% 40%",
     bannerPhotoLeft: 40,
     bannerOptimize: true,
@@ -182,7 +182,7 @@ export const categories: Category[] = [
     // narrow slot on the right (about 40%) and fades into the page.
     bannerImage: "/body-510x640.jpg",
     bannerAlt:
-      "A smiling woman smoothing white body lotion over her shoulder",
+      "Organic body care products India: a smiling woman smoothing white body lotion over her shoulder",
     bannerFocus: "50% 45%",
     bannerPhotoLeft: 60,
     listHeading: "Bodycare Products",
@@ -234,7 +234,7 @@ export const categories: Category[] = [
     // so the photo takes the right 60% of the banner.
     bannerImage: encodeURI("/Bhumi Blend Organics Product Collection-100kb.jpeg"),
     bannerAlt:
-      "The Bhumi Blend range: hair oil, shampoo, rosemary water, aloe vera and saffron gels, soaps, body lotion and creams around a gift box",
+      "Organic beauty products online India: the Bhumi Blend range of hair oil, shampoo, rosemary water, aloe vera and saffron gels, soaps, body lotion and creams around a gift box",
     bannerFocus: "50% 50%",
     bannerPhotoLeft: 40,
     listHeading: "Combo Products",

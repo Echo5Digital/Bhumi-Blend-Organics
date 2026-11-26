@@ -38,7 +38,7 @@ export function Header() {
         >
           <Image
             src="/bb_logo_.png"
-            alt="Bhumi Blend Organics"
+            alt="Bhumi Blend Organics logo – best natural skincare brand India"
             width={100}
             height={96}
             loading="eager"

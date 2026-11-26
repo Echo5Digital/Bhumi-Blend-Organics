@@ -32,26 +32,26 @@ const slides = [
     src: "/baner-3-copy.webp",
     mobileSrc: "/bhumiblend-mobile1.jpeg",
     mobileAlt:
-      "A smiling woman with Bhumi Blend Aloe Vera Gel, Saffron Gel, Anti-Ageing Cream and Rosemary Water. Rooted in nature. Made for your ritual. Ayurveda-inspired care for skin and hair.",
+      "Ayurvedic skincare India: a smiling woman with Bhumi Blend Aloe Vera Gel, Saffron Gel, Anti-Ageing Cream and Rosemary Water. Rooted in nature. Made for your ritual. Ayurveda-inspired care for skin and hair.",
     mobileStrip: edgeGradient(["#46341e", "#46341e", "#46341e", "#46341e", "#43311b", "#42301a", "#46341e", "#46341e", "#46341e", "#46341e", "#46341e", "#46341e", "#493721", "#4d3b25", "#52402a", "#5a4832", "#63513b", "#6c5a44", "#77654f", "#7f6d57", "#897761"]),
-    alt: "Deep Hydration for Summer Days – restore moisture the Ayurvedic way",
+    alt: "Deep Hydration for Summer Days – restore moisture the Ayurvedic way with Bhumi Blend organic skin care products",
     buttonColor: "#C98A1D",
   },
   {
     src: "/banner-4-1-scaled.webp",
     mobileSrc: "/bhumiblend-mobile2.jpeg",
     mobileAlt:
-      "The Bhumi Blend range: hair oil, soaps, shampoo, rosemary water, body lotion and creams. Pure care for hair, skin & body. Plant-based formulas inspired by Ayurvedic traditions.",
+      "Organic beauty products online India: the Bhumi Blend range of hair oil, soaps, shampoo, rosemary water, body lotion and creams. Pure care for hair, skin & body. Plant-based formulas inspired by Ayurvedic traditions.",
     mobileStrip: edgeGradient(["#48321b", "#463019", "#463019", "#463019", "#463019", "#463019", "#463019", "#463019", "#463019", "#463019", "#48321b", "#48321b", "#4b351e", "#4d3720", "#533d26", "#5b452e", "#624c35", "#6f5942", "#745e47", "#8e7660", "#8a7560"]),
-    alt: "Buy 6 Essentials at just ₹599",
+    alt: "Buy 6 Essentials at just ₹599: Bhumi Blend best Ayurvedic skin care products",
     buttonColor: "#E8A40D",
   },
   {
     src: "/banner-5-1-scaled.webp",
     mobileSrc: "/bhumiblend-mobile3.jpeg",
-    mobileAlt: "A woman holding Bhumi Blend Anti-Ageing Cream. Radiant skin, the Ayurvedic way. Ayurveda-inspired care for skin and hair.",
+    mobileAlt: "Ayurvedic anti-aging cream India: a woman holding Bhumi Blend Anti-Ageing Cream. Radiant skin, the Ayurvedic way. Ayurveda-inspired care for skin and hair.",
     mobileStrip: edgeGradient(["#483318", "#463116", "#463116", "#463116", "#463116", "#463116", "#463116", "#463116", "#463116", "#483318", "#483318", "#493419", "#4b361b", "#4f3a1f", "#554025", "#5a452a", "#665136", "#6f5a3f", "#755c44", "#867057", "#8a7459"]),
-    alt: "Nature's Most Potent Vitamin C Serum, powered by Billy Goat Plum and Chamomile – exclusive price ₹599",
+    alt: "Nature's Most Potent Vitamin C Serum, a natural face serum for dark spots India, powered by Billy Goat Plum and Chamomile – exclusive price ₹599",
     buttonColor: "#683A04",
   },
 ];
@@ -253,7 +253,9 @@ export function HeroSlider({ mobileOnly = false }: { mobileOnly?: boolean }) {
               >
                 <SlidePicture
                   slide={slide}
-                  alt={isActive ? (mobileOnly ? slide.mobileAlt : slide.alt) : ""}
+                  // Every slide describes its picture; the slides not showing (and the two loop
+                  // clones) sit in an aria-hidden group, so screen readers skip them anyway.
+                  alt={mobileOnly ? slide.mobileAlt : slide.alt}
                   highPriority={i === 1}
                   mobileOnly={mobileOnly}
                 />

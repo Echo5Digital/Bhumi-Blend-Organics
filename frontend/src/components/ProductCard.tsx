@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/data/products";
+import { productHoverAlt, productImageAlt } from "@/data/imageAlt";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { WishlistButton } from "@/components/WishlistButton";
 
@@ -28,14 +29,14 @@ export function ProductCard({ product }: { product: Product }) {
           <div className="relative h-full w-full scale-100 transition-transform duration-[900ms] ease-out [@media(hover:hover)]:group-hover:scale-[1.05]">
             <Image
               src={image}
-              alt={name}
+              alt={productImageAlt(slug, name)}
               fill
               sizes="(min-width: 1024px) 22vw, 50vw"
               className="object-cover"
             />
             <Image
               src={hoverImage}
-              alt=""
+              alt={productHoverAlt(name)}
               fill
               sizes="(min-width: 1024px) 22vw, 50vw"
               className="object-cover opacity-0 transition-opacity duration-700 ease-out [@media(hover:hover)]:group-hover:opacity-100"

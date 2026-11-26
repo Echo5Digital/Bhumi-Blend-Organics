@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import type { Product } from "@/data/products";
+import { productHoverAlt, productImageAlt } from "@/data/imageAlt";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { Stars } from "@/components/Stars";
 import { WishlistButton } from "@/components/WishlistButton";
@@ -84,11 +85,11 @@ function ProductTile({ product, view }: { product: Product; view: View }) {
       >
         <Link href={href} tabIndex={-1} aria-hidden="true" className="absolute inset-0 block">
           <div className="relative h-full w-full transition-transform duration-[900ms] ease-out [@media(hover:hover)]:group-hover:scale-[1.05]">
-            <Image src={image} alt={name} fill sizes={imageSizes} className="object-cover" />
+            <Image src={image} alt={productImageAlt(slug, name)} fill sizes={imageSizes} className="object-cover" />
             {hoverImage !== image && (
               <Image
                 src={hoverImage}
-                alt=""
+                alt={productHoverAlt(name)}
                 fill
                 sizes={imageSizes}
                 className="object-cover opacity-0 transition-opacity duration-700 ease-out [@media(hover:hover)]:group-hover:opacity-100"

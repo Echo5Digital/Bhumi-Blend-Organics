@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { getCategory } from "@/data/categories";
 import { contact as builtInContact } from "@/data/contact";
+import { productHoverAlt, productImageAlt } from "@/data/imageAlt";
 import type { ProductDetail } from "@/data/productDetails";
 import type { Product } from "@/data/products";
 
@@ -134,7 +135,7 @@ export async function getProductPage(slug: string): Promise<ProductPageData | nu
   // A product created in the admin without any page content still gets a working page.
   const gallery = content.gallery?.length
     ? content.gallery
-    : [{ src: product.image, alt: product.name }, ...(product.hoverImage && product.hoverImage !== product.image ? [{ src: product.hoverImage, alt: "" }] : [])];
+    : [{ src: product.image, alt: productImageAlt(product.slug, product.name) }, ...(product.hoverImage && product.hoverImage !== product.image ? [{ src: product.hoverImage, alt: productHoverAlt(product.name) }] : [])];
 
   const detail: ProductDetail = {
     categories: [],

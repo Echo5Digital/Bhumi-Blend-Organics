@@ -74,7 +74,7 @@ export function SerumVideoBanner() {
               playsInline
               preload="none"
               poster="/Banner-Serum-Poster.jpg"
-              aria-label="Bhumi Blend Vitamin C Face Serum film"
+              aria-label="Bhumi Blend Vitamin C Face Serum film: a natural face serum for dark spots India"
               className="block aspect-[1880/1080] h-auto w-full rounded-[14px] bg-black sm:rounded-[20px]"
             >
               <source src="/Banner-Serum-Video.mp4" type="video/mp4" />

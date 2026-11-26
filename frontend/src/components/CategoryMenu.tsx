@@ -10,16 +10,19 @@ const categories = [
     name: "Haircare",
     href: "/product-category/hair",
     image: "/box-design-3B-copy-H-274x320.webp",
+    alt: "Ayurvedic hair care products India: Bhumi Blend hair oil, shampoo and conditioner with coconut, aloe and grapes",
   },
   {
     name: "Skincare",
     href: "/product-category/face",
     image: "/box-design-1B-copy-S-274x320.webp",
+    alt: "Ayurvedic skincare India: Bhumi Blend Vitamin C Face Serum, Anti-Ageing Cream, Saffron Gel and Under Eye Corrector on a mossy rock",
   },
   {
     name: "Bodycare",
     href: "/product-category/body",
     image: "/box-design-2B-copy-B-274x320.webp",
+    alt: "Organic body care products India: Bhumi Blend Almond Butter Hydrating Body Lotion and soaps with almonds and olives",
   },
 ];
 
@@ -30,15 +33,15 @@ const CLOSE_DELAY_MS = 300;
 // A photo chosen in the admin. Next can only resize addresses it knows (our own files and
 // Cloudinary); anything else is shown as it is, and a bad address just shows no picture
 // instead of breaking the header, which every page has.
-function MenuPhoto({ src }: { src: string }) {
+function MenuPhoto({ src, alt }: { src: string; alt: string }) {
   const resizable = src.startsWith("/") || src.startsWith("https://res.cloudinary.com/");
   return (
     <div className="relative aspect-[274/320] w-full overflow-hidden bg-white">
       {resizable ? (
-        <Image src={src} alt="" fill sizes="214px" className="object-cover" />
+        <Image src={src} alt={alt} fill sizes="214px" className="object-cover" />
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={src} alt={alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
       )}
     </div>
   );
@@ -137,19 +140,19 @@ export function CategoryMenu({
       >
         {[
           ...categories.map((category) => ({ ...category, photo: photos[category.href.split("/").pop() ?? ""] })),
-          ...more.map((category) => ({ ...category, image: "", photo: category.image })),
+          ...more.map((category) => ({ ...category, image: "", alt: category.name, photo: category.image })),
         ].map((category) => (
           <div key={category.href}>
             {category.photo ? (
               <div className="p-[15px]">
-                <MenuPhoto src={category.photo} />
+                <MenuPhoto src={category.photo} alt={`${category.name} by Bhumi Blend Organics`} />
               </div>
             ) : (
               category.image && (
                 <div className="p-[15px]">
                   <Image
                     src={category.image}
-                    alt=""
+                    alt={category.alt}
                     width={274}
                     height={320}
                     sizes="214px"

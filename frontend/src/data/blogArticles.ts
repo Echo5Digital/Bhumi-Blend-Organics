@@ -241,7 +241,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/pexels-photo-8834037.avif",
-      alt: "Natural shampoo for dandruff India",
+      alt: "Natural shampoo for dandruff India: an older woman having her hair washed at a salon basin",
       width: 940,
       height: 628,
     },
@@ -434,7 +434,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/2026-09-02-vitamin-c-serum-for-pigmentation-88c8d9.webp",
-      alt: "Vitamin C serum for pigmentation",
+      alt: "Vitamin C serum for pigmentation: Bhumi Blend Vitamin C Face Serum beside a smiling woman, with Billy Goat plums and chamomile flowers",
       width: 850,
       height: 470,
     },
@@ -629,7 +629,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/2026-08-28-festive-season-skin-prep-4d4075.webp",
-      alt: "festive season skin prep",
+      alt: "Festive season skin prep with organic skin care products: a woman with glowing skin beside Bhumi Blend shampoo, serum and jars",
       width: 850,
       height: 470,
     },
@@ -820,7 +820,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/2026-08-12-fungal-acne-vs-regular-acne-89da1c.webp",
-      alt: "Fungal acne vs regular acne",
+      alt: "Fungal acne vs regular acne: a face split in two with a close-up of each, above Bhumi Blend Pure Aloe Healing Gel, Vitamin C Face Serum and Revive + Under Eye Corrector",
       width: 850,
       height: 470,
     },
@@ -1026,7 +1026,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/how-to-get-rid-of-dark-underarms-6b2c52.jpg",
-      alt: "How to Get Rid of Dark Underarms",
+      alt: "How to get rid of dark underarms: a woman with long wavy hair raising her arms beside the sea",
       width: 940,
       height: 627,
     },
@@ -1181,7 +1181,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/2026-07-09-monsoon-skincare-routine-29c571.webp",
-      alt: "Monsoon skincare routine",
+      alt: "Monsoon skincare routine: Bhumi Blend body lotion, shampoo, conditioner, serum and aloe on a wooden shelf in front of rainy hills",
       width: 850,
       height: 470,
     },
@@ -1379,7 +1379,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/2026-06-30-dandruff-shampoo-85833a.webp",
-      alt: "Dandruff Shampoo",
+      alt: "Natural shampoo for dandruff India: Bhumi Blend Aloe Pure Shampoo and Pure Leaf Aloe Conditioner in a shower, with aloe leaves, olive oil and lavender",
       width: 850,
       height: 470,
     },
@@ -1575,7 +1575,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/is-natural-skincare-safer-for-your-skin-33fa69.jpg",
-      alt: "Is Natural Skincare Safer for Your Skin",
+      alt: "Natural skin care products: an open jar of cream beside pine cones and wooden sticks on a soft pink background",
       width: 940,
       height: 627,
     },
@@ -1747,7 +1747,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/2026-05-29-natural-anti-ageing-skincare-6ea018.webp",
-      alt: "Natural Anti Ageing Skincare",
+      alt: "Ayurvedic anti-aging cream India: Bhumi Blend Anti-Ageing Cream with lavender, shea butter, red sandalwood and sesame seeds on marble",
       width: 850,
       height: 470,
     },
@@ -1915,7 +1915,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/2026-05-27-organic-vitamin-c-serum-b91ba9.webp",
-      alt: "Organic Vitamin C Serum",
+      alt: "Organic vitamin C serum: Bhumi Blend Vitamin C Face Serum among chamomile flowers and green plums in sunlight",
       width: 850,
       height: 470,
     },
@@ -2107,7 +2107,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/how-to-remove-sun-tan-from-hands-and-legs-f7cfc2.jpg",
-      alt: "How to Remove Sun Tan from Hands and Legs",
+      alt: "How to remove sun tan from hands and legs: a woman sunbathing on a sandy beach in a rust-coloured two-piece",
       width: 940,
       height: 627,
     },
@@ -2336,7 +2336,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/best-natural-face-serum-for-dark-spots-in-india-7a5e32.jpg",
-      alt: "best natural face serum for dark spots in India",
+      alt: "Best natural face serum for dark spots in India: a woman in a black top standing among large green leaves",
       width: 940,
       height: 627,
     },
@@ -3136,7 +3136,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/aloe-vera-gel-benefits-for-skin-and-hair-512125.jpg",
-      alt: "Aloe Vera Gel Benefits for Skin and Hair",
+      alt: "Buy pure aloe vera gel: a smiling woman in a headband holding a fresh aloe vera leaf, for skin and hair",
       width: 1600,
       height: 1066,
     },
@@ -3381,7 +3381,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/Anti-ageing-cream-natural.jpg",
-      alt: "Anti ageing cream natural",
+      alt: "Anti ageing cream natural: a woman with under-eye patches looking at her skin in the mirror",
       width: 960,
       height: 446,
     },
@@ -4239,7 +4239,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/blod3-1.jpg",
-      alt: "Reduce Blackheads & Whiteheads",
+      alt: "Reduce blackheads and whiteheads: a close-up of a nose with blackheads beside an enlarged circle of clogged pores",
       width: 960,
       height: 446,
     },
@@ -4395,7 +4395,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/blogs.jpg",
-      alt: "Gua Sha Tool",
+      alt: "Gua sha tool: a hand holding a green gua sha stone against a woman's jaw",
       width: 960,
       height: 446,
     },
@@ -4545,7 +4545,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/BhumiBlog4.jpg",
-      alt: "Ayurvedic Beauty Rituals",
+      alt: "Ayurvedic beauty rituals: a smiling woman holding slices of fresh aloe vera to her face",
       width: 960,
       height: 446,
     },
@@ -4706,7 +4706,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/BlogNov7.jpg",
-      alt: "Organic-Skin-Care",
+      alt: "Organic skin care products: three smiling women with different skin tones applying cream to their faces",
       width: 960,
       height: 446,
     },
@@ -4900,7 +4900,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/blogimg2.jpg",
-      alt: "Ayurvedic skincare India",
+      alt: "Ayurvedic skincare India: a woman in a bathrobe and head towel applying cream at a table with herbs and a mirror",
       width: 960,
       height: 446,
     },
@@ -5212,7 +5212,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/Morning-skincare-routine-with-Vitamin-C-serum-and-herbal-moisturizer-for-glowing-and-protected-skin.webp",
-      alt: "",
+      alt: "Morning skincare routine with Vitamin C serum and herbal moisturizer for glowing and protected skin: a woman in a white robe applying serum and holding a bamboo mirror",
       width: 960,
       height: 446,
     },
@@ -5611,7 +5611,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/Root-Revival-Hair-Oil.webp",
-      alt: "Root Revival Hair Oil",
+      alt: "Kerala Ayurvedic hair oil: Bhumi Blend Organic Root Revival Hair Oil bottle beside a halved coconut",
       width: 960,
       height: 446,
     },
@@ -5772,7 +5772,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/Untitled-design-1.webp",
-      alt: "Manage Dryness and Flaking in Sensitive Skin",
+      alt: "Ayurvedic skincare for dryness and flaking in sensitive skin: Bhumi Blend Saffron & Aloe Brightening Gel and Under Eye Corrector jars on a golden podium",
       width: 960,
       height: 446,
     },
@@ -5956,7 +5956,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "image",
       src: "/Best-Skin-Care-For-Aging_Skin.png",
-      alt: "",
+      alt: "Best skin care for aging skin: Bhumi Blend Revive + Under Eye Corrector jar among green leaves in golden light",
       width: 960,
       height: 446,
     },

@@ -117,8 +117,9 @@ export function WhyChoose() {
       aria-labelledby="why-choose-title"
       className="relative isolate overflow-hidden bg-white"
     >
-      {/* Background photo (gold silk, oil ribbons, podium) — decorative, so no
-          alt text, and nothing laid over it so it stays at full clarity. Served
+      {/* Background photo (gold silk, oil ribbons, podium) — decorative: its alt text is
+          there for search engines only (the wrapper hides it from screen readers), and
+          nothing is laid over it so it stays at full clarity. Served
           as-is (unoptimized) so it isn't re-compressed. Phones (below md) get
           their own portrait version of the scene (bhumi.jpeg, 900×1600) because
           the section is far taller than it is wide there; md and up use the
@@ -127,7 +128,7 @@ export function WhyChoose() {
       <div aria-hidden="true" className="absolute inset-0 -z-10">
         <Image
           src="/bhumi.jpeg"
-          alt=""
+          alt="Organic hair oil India: ribbons of golden oil flowing over cream silk, with white flowers and a marble podium"
           fill
           sizes="100vw"
           unoptimized
@@ -135,7 +136,7 @@ export function WhyChoose() {
         />
         <Image
           src={encodeURI("/bhumiblend haicare.jpeg")}
-          alt=""
+          alt="Organic hair oil India: ribbons of golden oil flowing over cream silk, with white flowers and a marble podium"
           fill
           sizes="100vw"
           unoptimized
@@ -215,7 +216,7 @@ export function WhyChoose() {
               <div className="why-float why-fade-bottom relative h-full w-full">
                 <Image
                   src={encodeURI("/Hands Presenting Premium Ayurvedic Hair Oil (1).png")}
-                  alt="Hands presenting a bottle of Bhumi Blend Organic Root Revival Hair Oil"
+                  alt="Kerala Ayurvedic hair oil: hands presenting a bottle of Bhumi Blend Organic Root Revival Hair Oil"
                   fill
                   sizes="(min-width: 768px) 480px, 74vw"
                   // The PNG is small (102 KB) and has a transparent background:

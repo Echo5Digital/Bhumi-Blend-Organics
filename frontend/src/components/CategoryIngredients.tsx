@@ -6,7 +6,7 @@ import type { IngredientsSection } from "@/data/categories";
 // ingredient's name and a line about it over the bottom of the photo, and an
 // outline button to the full range. Static on purpose: the only motion is a
 // slow zoom of the photo when a mouse hovers a card.
-export function CategoryIngredients({ section }: { section: IngredientsSection }) {
+export function CategoryIngredients({ section, keyword }: { section: IngredientsSection; /** The category's search keyword, named once in each photo's description. */ keyword?: string }) {
   return (
     <section
       id="ingredients"
@@ -41,7 +41,7 @@ export function CategoryIngredients({ section }: { section: IngredientsSection }
               <article className="group relative isolate aspect-[4/3.6] overflow-hidden rounded-2xl bg-[#e9e1cf] shadow-[0_18px_36px_-22px_rgba(90,60,10,0.55)] sm:aspect-[4/4.2] lg:aspect-[4/5]">
                 <Image
                   src={item.image}
-                  alt=""
+                  alt={keyword ? `${item.name}, a natural ingredient in Bhumi Blend ${keyword}` : item.name}
                   fill
                   sizes="(min-width: 1024px) 290px, (min-width: 640px) 50vw, 100vw"
                   className="-z-10 object-cover transition-transform duration-[1200ms] ease-out [@media(hover:hover)]:group-hover:scale-[1.06]"

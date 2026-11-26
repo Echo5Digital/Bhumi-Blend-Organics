@@ -126,7 +126,7 @@ export function SimilarPosts({ posts }: { posts: SimilarPost[] }) {
                 <Link href={post.href} tabIndex={-1} aria-hidden="true" className="relative block aspect-850/470 overflow-hidden bg-[#f6efdc]">
                   <Image
                     src={post.image}
-                    alt=""
+                    alt={post.title}
                     fill
                     sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
                     loading={position < 3 ? "eager" : "lazy"}
