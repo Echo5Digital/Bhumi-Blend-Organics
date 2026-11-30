@@ -19,6 +19,8 @@ import { Products } from "./pages/Products";
 import { Reports } from "./pages/Reports";
 import { Reviews } from "./pages/Reviews";
 import { Settings } from "./pages/Settings";
+import { UserEdit } from "./pages/UserEdit";
+import { Users } from "./pages/Users";
 
 /** Everything except the login page needs a login. */
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -70,6 +72,9 @@ export function App() {
             <Route path="settings/emails/:kind" element={<EmailScreen />} />
             <Route path="reviews" element={<Reviews />} />
             <Route path="messages" element={<Messages />} />
+            <Route path="users" element={<Users />} />
+            <Route path="users/new" element={<UserEdit />} />
+            <Route path="users/:id" element={<UserEdit />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

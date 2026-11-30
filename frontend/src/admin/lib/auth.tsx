@@ -26,6 +26,8 @@ type AuthContextValue = {
   admin: Admin | null;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
+  /** After you edit your own account (Users screen): the name and email the top bar shows, and the fresh login you get after a new password. */
+  updateSession: (admin: Admin, token: string) => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -52,9 +54,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(result);
   }, []);
 
+  const updateSession = useCallback((admin: Admin, token: string) => {
+    const next = { token, admin };
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(next));
+    } catch {
+      // not remembered across a refresh, but this visit works
+    }
+    setSession(next);
+  }, []);
+
   const value = useMemo<AuthContextValue>(
-    () => ({ token: session?.token ?? null, admin: session?.admin ?? null, login, logout }),
-    [session, login, logout],
+    () => ({ token: session?.token ?? null, admin: session?.admin ?? null, login, logout, updateSession }),
+    [session, login, logout, updateSession],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

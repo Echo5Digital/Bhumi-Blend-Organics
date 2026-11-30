@@ -175,3 +175,6 @@ export type MessageRow = {
   createdAt: string;
 };
 export type MessageList = Paged<MessageRow> & { counts: { all: number; new: number; read: number } };
+
+/** A person who can log in to the admin panel (Users screen). `isYou` marks the one who is logged in. */
+export type AdminUserRow = { id: string; name: string; email: string; role: string; isActive: boolean; lastLoginAt?: string; createdAt: string; isYou: boolean };

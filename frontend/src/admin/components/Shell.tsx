@@ -15,6 +15,7 @@ const icons = {
   menu: "M4 7h16M4 12h16M4 17h16",
   reviews: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z",
   messages: "M3.5 6h17v12h-17V6zM3.8 6.8L12 13l8.2-6.2",
+  users: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6",
 };
 
 function Icon({ name }: { name: keyof typeof icons }) {
@@ -88,8 +89,10 @@ export function Shell() {
     },
     // Customers' product reviews waiting to be approved...
     { label: "Reviews", to: "/reviews", icon: "reviews", match: (path) => path.startsWith("/reviews"), badge: reviewsWaiting },
-    // ...and, last in the menu, the messages sent through the blog's "Leave a Reply" form.
+    // ...the messages sent through the blog's "Leave a Reply" form...
     { label: "Messages", to: "/messages", icon: "messages", match: (path) => path.startsWith("/messages"), badge: messagesNew },
+    // ...and, last, the people who can log in to this admin.
+    { label: "Users", to: "/users", icon: "users", match: (path) => path.startsWith("/users") },
   ];
 
   return (

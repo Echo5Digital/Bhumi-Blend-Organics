@@ -9,6 +9,8 @@ const adminUserSchema = new Schema(
     role: { type: String, enum: ["admin"], default: "admin" },
     isActive: { type: Boolean, default: true },
     lastLoginAt: { type: Date },
+    /** Set when the password is changed in the admin's Users screen: a login from before then stops working. */
+    passwordChangedAt: { type: Date },
   },
   { timestamps: true },
 );

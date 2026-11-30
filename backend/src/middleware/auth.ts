@@ -46,9 +46,12 @@ export function requireAdmin(env: Pick<Env, "JWT_SECRET">): RequestHandler {
     const token = bearerToken(req);
     if (!token) throw HttpError.unauthorized("Please log in.");
 
-    const adminId = tokenOf(env.JWT_SECRET, token, "admin")?.id;
-    const admin = adminId ? await AdminUser.findById(adminId) : null;
-    if (!admin || !admin.isActive) throw sessionExpired();
+    const login = tokenOf(env.JWT_SECRET, token, "admin");
+    const admin = login ? await AdminUser.findById(login.id) : null;
+    if (!login || !admin || !admin.isActive) throw sessionExpired();
+    // A login from before the password was changed (Users screen) no longer counts. Compared in whole seconds,
+    // as the token's issue time is, so a login made right after the change is never turned away.
+    if (admin.passwordChangedAt && login.issuedAt < Math.floor(admin.passwordChangedAt.getTime() / 1000)) throw sessionExpired();
 
     res.locals.admin = { id: String(admin._id), email: admin.email, name: admin.name };
     next();
