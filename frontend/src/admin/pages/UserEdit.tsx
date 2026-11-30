@@ -7,23 +7,12 @@ import type { AdminUserRow } from "../lib/types";
 import { useApi } from "../lib/useApi";
 
 // Add a user, or change one: name, email address (the login ID), a new password, on / off. The password is
-// only ever typed or generated here: it is stored scrambled, so nobody (not even this screen) can show it again.
+// only ever typed here: it is stored scrambled, so nobody (not even this screen) can show it again.
+// When adding, the "Add user" button sits right after the password box.
 
-const MIN_PASSWORD = 10;
+const MIN_PASSWORD = 8;
 const MAX_PASSWORD = 72;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// 56 characters with no look-alikes (no I, l, O, o, 0, 1); 224 = 4 x 56, so every character is equally likely.
-const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
-function randomPassword(): string {
-  const out: string[] = [];
-  while (out.length < 16) {
-    for (const byte of crypto.getRandomValues(new Uint8Array(32))) {
-      if (byte < 224 && out.length < 16) out.push(CHARS[byte % CHARS.length]!);
-    }
-  }
-  return out.join("");
-}
 
 type SaveResult = { user: AdminUserRow; admin?: Admin; token?: string };
 
@@ -159,16 +148,12 @@ function UserForm({ initial }: { initial: AdminUserRow | null }) {
                     <button type="button" className="btn" onClick={() => setShowPassword((value) => !value)}>
                       {showPassword ? "Hide" : "Show"}
                     </button>
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={() => {
-                        setPassword(randomPassword());
-                        setShowPassword(true); // so you can read it and pass it on
-                      }}
-                    >
-                      Generate
-                    </button>
+                    {/* When adding, the button that creates the user sits right here, after the password. */}
+                    {creating && (
+                      <button type="submit" className="btn primary" disabled={busy}>
+                        {busy ? "Adding…" : "Add user"}
+                      </button>
+                    )}
                   </div>
                 </Field>
               </div>
@@ -183,7 +168,7 @@ function UserForm({ initial }: { initial: AdminUserRow | null }) {
               <div className="body stack">
                 {creating ? (
                   <p className="hint" style={{ margin: 0 }}>
-                    The new user can log in straight away.
+                    The new user can log in as soon as you press “Add user”.
                   </p>
                 ) : (
                   <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -196,11 +181,13 @@ function UserForm({ initial }: { initial: AdminUserRow | null }) {
                     This is your own account, so it can&apos;t be switched off or deleted.
                   </p>
                 )}
-                <div style={{ display: "flex", gap: 8 }}>
-                  <button type="submit" className="btn primary" disabled={busy}>
-                    {busy ? "Saving…" : creating ? "Add user" : "Save changes"}
-                  </button>
-                </div>
+                {!creating && (
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <button type="submit" className="btn primary" disabled={busy}>
+                      {busy ? "Saving…" : "Save changes"}
+                    </button>
+                  </div>
+                )}
                 {!creating && !isYou && (
                   <button type="button" className="link-button danger" onClick={remove} style={{ textAlign: "left" }}>
                     Delete user

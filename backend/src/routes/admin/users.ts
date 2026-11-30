@@ -18,8 +18,8 @@ import { AdminUser } from "../../models/AdminUser.js";
 // who can log in), and changing someone's password logs them out everywhere (an own password change hands
 // back a fresh login, so you stay in).
 
-// (the same minimum as the create-admin command)
-const MIN_PASSWORD = 10;
+// (the same minimum as a shopper's password; the create-admin command asks for 10)
+const MIN_PASSWORD = 8;
 const name = z.string().trim().min(1, "Please enter a name.").max(80);
 // 72 is bcrypt's limit: anything longer is silently ignored by the hash.
 const password = z.string().min(MIN_PASSWORD, `Use at least ${MIN_PASSWORD} characters.`).max(72, "Use 72 characters at most.");

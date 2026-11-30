@@ -101,7 +101,7 @@ describe("Users (admin)", () => {
       expect(mail.status).toBe(400);
       expect(mail.body.error.details).toEqual([expect.objectContaining({ path: "email" })]);
 
-      for (const password of ["a".repeat(9), "", "x".repeat(73)]) {
+      for (const password of ["a".repeat(7), "", "x".repeat(73)]) {
         const weak = await add({ password });
         expect(weak.status).toBe(400);
         expect(weak.body.error.details).toEqual([expect.objectContaining({ path: "password" })]);
@@ -111,7 +111,7 @@ describe("Users (admin)", () => {
     });
 
     it("accepts a password of exactly the shortest and longest allowed lengths", async () => {
-      await add({ email: "min@example.com", password: "a".repeat(10) }).expect(201);
+      await add({ email: "min@example.com", password: "a".repeat(8) }).expect(201);
       await add({ email: "max@example.com", password: "b".repeat(72) }).expect(201);
     });
 
