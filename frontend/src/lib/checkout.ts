@@ -3,7 +3,8 @@
 // an order. No state lives here and nothing is stored in the browser — the page
 // keeps the form in memory, and the order itself is recorded by the backend.
 
-import { api } from "@/lib/api";
+import { ApiError, api } from "@/lib/api";
+import { openRazorpay, type RazorpaySuccess } from "@/lib/razorpay";
 
 export const rupees = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -131,7 +132,18 @@ export type OrderInput = {
 };
 
 /** What the Razorpay popup needs. The backend sends none (null) while Razorpay isn't set up. */
-export type PaymentParams = { keyId?: string; razorpayOrderId?: string; amountPaise: number; currency: string };
+export type PaymentParams = {
+  keyId?: string;
+  razorpayOrderId?: string;
+  amountPaise: number;
+  currency: string;
+  /** Shown at the top of the popup. */
+  name?: string;
+  /** "Order #15931" */
+  description?: string;
+  /** Filled in so the shopper doesn't retype their details. */
+  prefill?: { name?: string; email?: string; contact?: string };
+};
 
 /** An order the backend has recorded, as the pay step shows it. */
 export type PlacedOrder = {
@@ -172,6 +184,76 @@ export async function placeOrder(input: OrderInput, token: string): Promise<Plac
  */
 export async function confirmOrder(order: PlacedOrder): Promise<void> {
   await api(`/orders/${order.number}/confirm`, { method: "POST", headers: { "X-Order-Token": order.accessToken } });
+}
+
+/**
+ * After the Razorpay popup says "paid": the backend checks the signature (so a made-up success can't
+ * mark an order paid), takes the stock off the shelf and tells the shop owner (the "New order" email).
+ */
+export async function verifyPayment(
+  order: Pick<PlacedOrder, "number" | "accessToken">,
+  response: RazorpaySuccess,
+): Promise<void> {
+  await api(`/orders/${order.number}/verify-payment`, {
+    method: "POST",
+    body: response,
+    headers: { "X-Order-Token": order.accessToken },
+  });
+}
+
+/** How one try at paying ended. */
+export type PaymentResult =
+  /** Razorpay took the payment and the backend confirmed it: the order is paid. */
+  | { type: "paid" }
+  /** The popup was closed without paying. Nothing happened. */
+  | { type: "closed" }
+  /** The popup couldn't open (offline, blocked) or Razorpay couldn't take the payment. `message` says why. */
+  | { type: "failed"; message: string }
+  /** Money was taken but the backend didn't confirm it. Offer `retryable` ones again with `resume: response`: never ask the shopper to pay twice. */
+  | { type: "unconfirmed"; response: RazorpaySuccess; retryable: boolean; message: string };
+
+/**
+ * One try at paying for an order with Razorpay's popup, then asking the backend to confirm it. Shared by
+ * the checkout's pay step and "Pay now" in My Account, so both behave the same.
+ *
+ * `onFailed` hears about a declined attempt while the popup is still open (the shopper can retry in it).
+ * `resume` is a payment that went through earlier but wasn't confirmed: it is confirmed again instead
+ * of opening the popup.
+ */
+export async function payForOrder(
+  order: Pick<PlacedOrder, "number" | "accessToken">,
+  payment: PaymentParams,
+  { onFailed, resume }: { onFailed?: (message: string) => void; resume?: RazorpaySuccess | null } = {},
+): Promise<PaymentResult> {
+  let response = resume ?? null;
+  if (!response) {
+    let popup: Awaited<ReturnType<typeof openRazorpay>>;
+    try {
+      popup = await openRazorpay(payment, { onFailed });
+    } catch {
+      // Razorpay's script didn't load (offline, or blocked by an extension).
+      return { type: "failed", message: "The payment window couldn't be opened. Please check your connection and try again." };
+    }
+    if (popup.type === "dismissed") return { type: "closed" };
+    if (popup.type === "failed") return { type: "failed", message: popup.message };
+    response = popup.response;
+  }
+
+  try {
+    await verifyPayment(order, response);
+  } catch (error) {
+    // A dropped connection or a busy server can be retried; a refusal ("invalid signature") can't.
+    const retryable = !(error instanceof ApiError) || error.status === 0 || error.status === 429 || error.status >= 500;
+    return {
+      type: "unconfirmed",
+      response,
+      retryable,
+      message: retryable
+        ? "Your payment went through, but we couldn't confirm it just now. Please don't pay again: press Confirm payment to try once more."
+        : "We couldn't verify this payment. If money was taken from your account, it will be matched to your order shortly. Please contact us with your order number.",
+    };
+  }
+  return { type: "paid" };
 }
 
 /** The pay step's "Cancel": marks the order cancelled (only possible before it is paid). */

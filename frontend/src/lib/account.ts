@@ -1,6 +1,6 @@
 import { api } from "@/lib/api";
 import type { Customer } from "@/lib/auth";
-import type { Address, StoredAddress } from "@/lib/checkout";
+import type { Address, PaymentParams, StoredAddress } from "@/lib/checkout";
 
 // The calls a logged-in visitor's account pages make. Each takes the session
 // token (lib/auth.ts) and rejects with an ApiError (lib/api.ts) on failure.
@@ -29,6 +29,8 @@ export type AccountOrder = {
   paymentStatus: "pending" | "paid" | "refunded";
   fulfilmentStatus: "new" | "processing" | "shipped" | "delivered" | "cancelled";
   tracking?: { carrier?: string; trackingNumber: string; shippedAt?: string };
+  /** Still unpaid and open, with a Razorpay payment ready: "Pay now" can be offered. */
+  canPay: boolean;
 };
 
 export const fetchCustomer = (token: string) => api<{ customer: Customer }>("/account/me", { token }).then((r) => r.customer);
@@ -36,7 +38,14 @@ export const fetchCustomer = (token: string) => api<{ customer: Customer }>("/ac
 export const fetchOrders = (token: string) =>
   api<{ items: AccountOrder[]; total: number }>("/account/orders?limit=50", { token });
 
-export const saveAddress = (token: string, kind: "shipping" | "billing", address: Address) =>
+/**
+ * "Pay now" on an unpaid order: what Razorpay's popup needs, plus a fresh token for confirming the
+ * payment (the one from checkout only lived in that browser tab). See `payForOrder` in lib/checkout.ts.
+ */
+export const startOrderPayment = (token: string, number: number) =>
+  api<{ accessToken: string; payment: PaymentParams }>(`/account/orders/${number}/pay`, { method: "POST", token });
+
+export const saveAddress =(token: string, kind: "shipping" | "billing", address: Address) =>
   api<{ customer: Customer }>(`/account/addresses/${kind}`, { method: "PUT", body: address, token }).then((r) => r.customer);
 
 export const saveDetails = (

@@ -115,6 +115,8 @@ export function publicOrder(order: OrderDoc) {
     customerNotes: (order.notes ?? []).filter((note) => note.customerNote).map((note) => ({ text: note.text, createdAt: note.createdAt })),
     paymentMethod: "Credit Card/Debit Card/UPI/NetBanking",
     paidAt: order.payment?.paidAt ?? undefined,
+    // not paid yet, still open, and a Razorpay payment exists for it: "Pay now" can be offered (My Account)
+    canPay: order.paymentStatus === "pending" && order.fulfilmentStatus !== "cancelled" && Boolean(order.payment?.razorpayOrderId),
     tracking: order.tracking?.trackingNumber
       ? {
           carrier: order.tracking.carrier ?? undefined,
@@ -145,6 +147,8 @@ export function adminOrder(order: OrderDoc) {
       razorpayOrderId: order.payment?.razorpayOrderId ?? undefined,
       razorpayPaymentId: order.payment?.razorpayPaymentId ?? undefined,
       lastError: order.payment?.lastError ?? undefined,
+      refundId: order.payment?.refundId ?? undefined,
+      refundProcessedAt: order.payment?.refundProcessedAt ?? undefined,
     },
   };
 }

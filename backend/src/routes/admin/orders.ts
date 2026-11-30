@@ -8,6 +8,7 @@ import { adminOrder, type OrderDoc } from "../../lib/serialize.js";
 import { escapeRegex, paginationSchema, parse } from "../../lib/validation.js";
 import { Order } from "../../models/Order.js";
 import { addNote, changeOrderStatus } from "../../services/orderAdmin.js";
+import type { PaymentGateway } from "../../services/payments.js";
 import type { StorefrontNotifier } from "../../services/storefront.js";
 
 // The admin's Orders screen: status tabs with counts, filters, one order's page,
@@ -70,7 +71,7 @@ function row(order: OrderDoc) {
   };
 }
 
-export function adminOrderRoutes(notifier: StorefrontNotifier): Router {
+export function adminOrderRoutes(notifier: StorefrontNotifier, gateway: PaymentGateway): Router {
   const router = Router();
 
   router.get("/", async (req, res) => {
@@ -141,7 +142,7 @@ export function adminOrderRoutes(notifier: StorefrontNotifier): Router {
     for (const order of orders) {
       try {
         const before = deriveStatus(order);
-        await changeOrderStatus(order, status, adminName);
+        await changeOrderStatus(order, status, adminName, gateway);
         if (before !== status) updated += 1;
       } catch (error) {
         if (!(error instanceof HttpError)) throw error;
@@ -169,7 +170,7 @@ export function adminOrderRoutes(notifier: StorefrontNotifier): Router {
       addNote(order, `Tracking added: ${data.tracking.carrier ? `${data.tracking.carrier} · ` : ""}${data.tracking.trackingNumber}.`, adminName);
     }
     // changeOrderStatus saves the order (tracking above rides along); with no status change, save here.
-    if (data.status) await changeOrderStatus(order, data.status, adminName);
+    if (data.status) await changeOrderStatus(order, data.status, adminName, gateway);
     if (order.isModified()) await order.save();
     if (data.status === "cancelled" || data.status === "refunded") notifier.revalidate(["catalog"]);
 

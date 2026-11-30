@@ -169,7 +169,19 @@ function OrderView({ number }: { number: string }) {
                   {order.payment.razorpayPaymentId && (
                     <>
                       <br />
-                      <span className="muted">Payment ID {order.payment.razorpayPaymentId}</span>
+                      <span className="muted">Payment ID {order.payment.razorpayPaymentId}</span>{" "}
+                      <a href={`https://dashboard.razorpay.com/app/payments/${encodeURIComponent(order.payment.razorpayPaymentId)}`} target="_blank" rel="noreferrer">
+                        Open in Razorpay
+                      </a>
+                    </>
+                  )}
+                  {order.payment.refundId && (
+                    <>
+                      <br />
+                      <span className="muted">
+                        Refund {order.payment.refundId}
+                        {order.payment.refundProcessedAt ? ` · money sent back ${formatDateTime(order.payment.refundProcessedAt)}` : " · Razorpay is sending the money back"}
+                      </span>
                     </>
                   )}
                   {order.payment.lastError && (
@@ -201,7 +213,15 @@ function OrderView({ number }: { number: string }) {
                   {options.length === 0 && <p className="hint">A {order.status} order can't be changed any more.</p>}
                   {options.length > 0 && order.paymentStatus !== "paid" && <p className="hint">Not paid yet, so it can only be cancelled.</p>}
                   {(status === "cancelled" || status === "refunded") && order.stockReduced && <p className="hint">The items will go back into stock.</p>}
-                  {status === "refunded" && <p className="hint">This only records the refund. Send the money back from the Razorpay dashboard.</p>}
+                  {status === "refunded" &&
+                    (order.payment.razorpayPaymentId ? (
+                      <p className="hint">The full amount ({money(order.total)}) is sent back to the customer through Razorpay, to the way they paid. It usually takes 5 to 7 working days to reach them.</p>
+                    ) : (
+                      <p className="hint">This order has no Razorpay payment on record, so this only records the refund. Send the money back yourself.</p>
+                    ))}
+                  {status === "cancelled" && order.paymentStatus === "paid" && (
+                    <p className="hint">This order is paid. Cancelling does not send the money back, and a cancelled order can't be refunded afterwards. Choose Refunded to give the money back.</p>
+                  )}
                 </form>
               </div>
 

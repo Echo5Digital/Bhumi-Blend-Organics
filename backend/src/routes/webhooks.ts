@@ -3,6 +3,7 @@ import { HttpError } from "../lib/httpError.js";
 import { toPaise } from "../lib/money.js";
 import { Order } from "../models/Order.js";
 import { silentOrderNotifier, type NewOrderNotifier } from "../services/orderNotifications.js";
+import { recordRefundEvent } from "../services/orderAdmin.js";
 import { markOrderPaid } from "../services/orders.js";
 import type { PaymentGateway } from "../services/payments.js";
 import { silentNotifier, type StorefrontNotifier } from "../services/storefront.js";
@@ -10,14 +11,18 @@ import { silentNotifier, type StorefrontNotifier } from "../services/storefront.
 // POST /api/webhooks/razorpay
 //
 // Razorpay calls this when a payment is captured or fails — the safety net for
-// a shopper who paid but closed the tab before the browser could confirm. It
-// must be mounted with express.raw(): the signature is over the exact bytes.
+// a shopper who paid but closed the tab before the browser could confirm — and
+// when a refund finishes or fails (so a refund made in the Razorpay dashboard shows
+// on the order too). It must be mounted with express.raw(): the signature is over the
+// exact bytes. Events to switch on in the dashboard: payment.captured, payment.failed,
+// order.paid, refund.processed, refund.failed.
 
 type RazorpayEvent = {
   event?: string;
   payload?: {
     payment?: { entity?: { id?: string; order_id?: string; amount?: number; error_description?: string } };
     order?: { entity?: { id?: string } };
+    refund?: { entity?: { id?: string; payment_id?: string; amount?: number } };
   };
 };
 
@@ -55,6 +60,21 @@ export function razorpayWebhook(gateway: PaymentGateway, notifier: StorefrontNot
         // The shopper can retry on the same Razorpay order, so only note the reason.
         order.set("payment.lastError", payment.error_description ?? "Payment failed");
         await order.save();
+      }
+    }
+
+    // A refund finished or failed. It names the payment, and the payment names our order.
+    const refund = event.payload?.refund?.entity;
+    if (refund?.id && (event.event === "refund.processed" || event.event === "refund.failed")) {
+      const paymentId = refund.payment_id ?? payment?.id;
+      const refunded = paymentId ? await Order.findOne({ "payment.razorpayPaymentId": paymentId }) : null;
+      if (refunded) {
+        const { stockChanged } = await recordRefundEvent(refunded, event.event === "refund.processed" ? "processed" : "failed", {
+          id: refund.id,
+          amountPaise: refund.amount,
+        });
+        // a refund made in the Razorpay dashboard puts the items back on the shelf, which the shop shows
+        if (stockChanged) notifier.revalidate(["catalog"]);
       }
     }
 

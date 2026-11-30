@@ -56,6 +56,11 @@ const orderSchema = new Schema(
       paidAt: { type: Date },
       /** Last failure reported by Razorpay (the shopper can still retry). */
       lastError: { type: String },
+      /** The Razorpay refund (rfnd_...) that sent this order's money back, and when it was started. */
+      refundId: { type: String },
+      refundedAt: { type: Date },
+      /** When Razorpay reported the refund finished (the money is on its way to the shopper). */
+      refundProcessedAt: { type: Date },
     },
     tracking: {
       carrier: { type: String, trim: true },

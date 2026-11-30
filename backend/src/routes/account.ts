@@ -10,6 +10,8 @@ import { createLimiter } from "../middleware/rateLimit.js";
 import { Customer } from "../models/Customer.js";
 import { Order } from "../models/Order.js";
 import type { Mailer } from "../services/mailer.js";
+import { checkoutParams, hashToken, newAccessToken } from "../services/orders.js";
+import type { PaymentGateway } from "../services/payments.js";
 import { OTP_LENGTH, resendCode, startRegistration, verifyCode } from "../services/registration.js";
 import { silentWelcomeNotifier, type WelcomeNotifier } from "../services/welcomeEmail.js";
 
@@ -71,7 +73,18 @@ async function waitUpTo(work: Promise<unknown>, ms: number) {
   clearTimeout(timer);
 }
 
-export function accountRoutes({ env, mailer, onRegistered = silentWelcomeNotifier }: { env: Env; mailer: Mailer; onRegistered?: WelcomeNotifier }): Router {
+export function accountRoutes({
+  env,
+  mailer,
+  gateway,
+  onRegistered = silentWelcomeNotifier,
+}: {
+  env: Env;
+  mailer: Mailer;
+  /** For "Pay now" on an order that is still waiting for its payment. */
+  gateway: PaymentGateway;
+  onRegistered?: WelcomeNotifier;
+}): Router {
   const router = Router();
   const registerLimiter = createLimiter(env, { windowMinutes: 60, max: 10, message: "Too many sign-ups from this connection. Please try again later." });
   const verifyLimiter = createLimiter(env, { windowMinutes: 15, max: 20, message: "Too many attempts. Please wait a few minutes." });
@@ -203,6 +216,28 @@ export function accountRoutes({ env, mailer, onRegistered = silentWelcomeNotifie
     const order = Number.isInteger(number) ? await Order.findOne({ number, customer: res.locals.customerId }).lean() : null;
     if (!order) throw HttpError.notFound("Order not found.", "ORDER_NOT_FOUND");
     res.json({ order: publicOrder(order as unknown as OrderDoc) });
+  });
+
+  // "Pay now" on an order in My Account that is still waiting for its payment (the shopper closed the
+  // page after Buy It Now, or the popup was dismissed). Returns what the Razorpay popup needs, plus a
+  // fresh order token: the one from checkout is only kept in that browser tab, and the pay / verify
+  // calls (routes/orders.ts) need it. A new token replaces the old one, so an old checkout tab that is
+  // still open can no longer cancel or verify this order, which is what we want once it is paid from here.
+  const payLimiter = createLimiter(env, { windowMinutes: 15, max: 30, message: "Too many attempts. Please try again later." });
+  router.post("/orders/:number/pay", payLimiter, needLogin, async (req, res) => {
+    const number = Number(req.params.number);
+    const order = Number.isInteger(number) ? await Order.findOne({ number, customer: res.locals.customerId }) : null;
+    if (!order) throw HttpError.notFound("Order not found.", "ORDER_NOT_FOUND");
+    if (order.paymentStatus !== "pending" || order.fulfilmentStatus === "cancelled" || !order.payment?.razorpayOrderId) {
+      throw HttpError.conflict("This order can't be paid for.", "ORDER_NOT_PAYABLE");
+    }
+    if (!gateway.configured) {
+      throw HttpError.unavailable("Online payments are not set up yet.", "PAYMENTS_NOT_CONFIGURED");
+    }
+    const accessToken = newAccessToken();
+    await Order.updateOne({ _id: order._id }, { $set: { accessTokenHash: hashToken(accessToken) } });
+    const plain = order.toObject() as unknown as OrderDoc;
+    res.json({ order: publicOrder(plain), accessToken, payment: checkoutParams(plain, gateway) });
   });
 
   return router;

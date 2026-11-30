@@ -19,13 +19,16 @@ export const KEY_SECRET = "test_key_secret";
 export const WEBHOOK_SECRET = "test_webhook_secret";
 
 /** Real signature checking (so those tests mean something), but no network: order creation is faked. */
-export function fakeGateway(options: { configured?: boolean; failCreate?: boolean } = {}) {
+export function fakeGateway(options: { configured?: boolean; failCreate?: boolean; failRefund?: boolean } = {}) {
   const real = createRazorpayGateway({
     RAZORPAY_KEY_ID: options.configured === false ? undefined : "rzp_test_key",
     RAZORPAY_KEY_SECRET: options.configured === false ? undefined : KEY_SECRET,
     RAZORPAY_WEBHOOK_SECRET: WEBHOOK_SECRET,
   });
   const created: { id: string; amountPaise: number; receipt: string }[] = [];
+  const refunds: { id: string; paymentId: string; amountPaise?: number }[] = [];
+  /** Flip `failRefund` while a test runs to make Razorpay refuse the next refunds. */
+  const state = { failRefund: options.failRefund ?? false };
   const gateway: PaymentGateway = {
     ...real,
     async createOrder({ amountPaise, receipt }) {
@@ -34,8 +37,27 @@ export function fakeGateway(options: { configured?: boolean; failCreate?: boolea
       created.push({ id, amountPaise, receipt });
       return { id, amount: amountPaise, currency: "INR" };
     },
+    async refundPayment({ paymentId, amountPaise }) {
+      if (state.failRefund) {
+        throw new HttpError(502, "REFUND_FAILED", "Razorpay could not refund this payment: The payment has been fully refunded already. Nothing was changed on the order.");
+      }
+      const id = `rfnd_test_${refunds.length + 1}`;
+      refunds.push({ id, paymentId, amountPaise });
+      return { id, status: "processed", amount: amountPaise ?? 0 };
+    },
+    async checkCredentials() {
+      return options.configured === false ? { status: "not-configured" } : { status: "ok", mode: "test" };
+    },
   };
-  return { gateway, created };
+  return { gateway, created, refunds, state };
+}
+
+/** What Razorpay sends to the webhook when a refund finishes or fails. */
+export function refundEvent(event: "refund.processed" | "refund.failed", refund: { id: string; paymentId: string; amountPaise: number }) {
+  return JSON.stringify({
+    event,
+    payload: { refund: { entity: { id: refund.id, payment_id: refund.paymentId, amount: refund.amountPaise } } },
+  });
 }
 
 export function fakeImages() {

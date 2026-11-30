@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api";
 import { clearCart } from "@/lib/cart";
-import { cancelOrder, confirmOrder, rupees, type PlacedOrder } from "@/lib/checkout";
+import { cancelOrder, confirmOrder, payForOrder, rupees, type PaymentParams, type PlacedOrder } from "@/lib/checkout";
+import type { RazorpaySuccess } from "@/lib/razorpay";
 
 const payButton =
   "inline-block cursor-pointer rounded-[3px] bg-[#2b6cb0] px-[18px] py-[9px] font-system text-[18px] leading-6 text-white transition-colors duration-200 hover:bg-[#245a93] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6cb0] disabled:cursor-not-allowed disabled:opacity-60";
@@ -15,15 +16,26 @@ const payButton =
 //
 // - Cancel cancels that order and goes back to the form with everything the
 //   visitor typed still in it.
-// - Pay Now, while online payment isn't connected (the backend sent no payment
-//   details), places the order as it stands: the backend is told (which sends the
-//   shop owner the "New order" email), the cart is emptied and the visitor sees that
-//   the order was received. The order stays "pending payment" in the admin. When
-//   Razorpay's keys are added, this is where its popup opens instead.
+// - Pay Now with Razorpay connected (the backend sent payment details) opens
+//   Razorpay's popup (UPI, cards, netbanking, wallets). When the shopper has paid, the
+//   backend checks Razorpay's signature and only then marks the order paid, empties
+//   the stock and sends the shop owner the "New order" email; the cart is emptied here.
+//   Closing the popup, or a failed payment, leaves the order as it was: Pay Now tries
+//   again on the same Razorpay order. If the shopper paid but the confirmation didn't
+//   reach the backend (a dropped connection), the button turns into "Confirm payment"
+//   and sends it again — and Razorpay's webhook settles the order anyway.
+// - Pay Now, while online payment isn't connected (no payment details), places the
+//   order as it stands: the backend is told (which sends the shop owner the "New
+//   order" email), the cart is emptied and the visitor sees that the order was
+//   received. The order stays "pending payment" in the admin.
 export function PayStep({ order, onCancel }: { order: PlacedOrder; onCancel: () => void }) {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const [received, setReceived] = useState(false);
+  // null: still on the pay step. "paid": Razorpay payment confirmed. "pending": order received, to be paid later.
+  const [outcome, setOutcome] = useState<"paid" | "pending" | null>(null);
+  // What Razorpay returned for a payment the backend hasn't confirmed yet (so it is never paid twice).
+  const [unconfirmed, setUnconfirmed] = useState<RazorpaySuccess | null>(null);
+  const received = outcome !== null;
   const rootRef = useRef<HTMLDivElement>(null);
 
   // A new "page" for keyboard and screen-reader users: start at the top, on this block.
@@ -39,10 +51,29 @@ export function PayStep({ order, onCancel }: { order: PlacedOrder; onCancel: () 
     { label: "Payment method:", value: "Credit Card/Debit Card/UPI/NetBanking" },
   ];
 
+  async function payOnline(payment: PaymentParams) {
+    setBusy(true);
+    setNotice("");
+
+    const result = await payForOrder(order, payment, { onFailed: setNotice, resume: unconfirmed });
+    if (result.type === "paid") {
+      clearCart();
+      setOutcome("paid");
+      return;
+    }
+    if (result.type === "closed") setNotice("The payment window was closed. Press Pay Now when you are ready.");
+    else if (result.type === "failed") setNotice(result.message);
+    else {
+      // Paid but not confirmed: keep what Razorpay returned so a retry confirms it instead of paying again.
+      if (result.retryable) setUnconfirmed(result.response);
+      setNotice(result.message);
+    }
+    setBusy(false);
+  }
+
   async function payNow() {
     if (order.payment) {
-      // The backend has a Razorpay payment ready, but the popup isn't built into this page yet.
-      setNotice("Online payment can't be opened from this page yet.");
+      await payOnline(order.payment);
       return;
     }
     setBusy(true);
@@ -56,7 +87,7 @@ export function PayStep({ order, onCancel }: { order: PlacedOrder; onCancel: () 
       return;
     }
     clearCart();
-    setReceived(true);
+    setOutcome("pending");
   }
 
   async function cancel() {
@@ -88,7 +119,9 @@ export function PayStep({ order, onCancel }: { order: PlacedOrder; onCancel: () 
       {received ? (
         <>
           <p role="status" className="mt-10 text-[16px] leading-6">
-            Thank you. Your order has been received. Payment for it is still pending.
+            {outcome === "paid"
+              ? "Thank you. Your payment was successful and your order has been placed."
+              : "Thank you. Your order has been received. Payment for it is still pending."}
           </p>
           <div className="mt-5">
             <Link href="/shop" className={payButton}>
@@ -104,9 +137,10 @@ export function PayStep({ order, onCancel }: { order: PlacedOrder; onCancel: () 
 
           <div className="mt-5 flex flex-wrap gap-1.5">
             <button type="button" onClick={payNow} disabled={busy} className={payButton}>
-              Pay Now
+              {unconfirmed ? "Confirm payment" : "Pay Now"}
             </button>
-            <button type="button" onClick={cancel} disabled={busy} className={payButton}>
+            {/* Not once money has been taken: cancelling a paid order would be wrong. */}
+            <button type="button" onClick={cancel} disabled={busy || unconfirmed !== null} className={payButton}>
               Cancel
             </button>
           </div>

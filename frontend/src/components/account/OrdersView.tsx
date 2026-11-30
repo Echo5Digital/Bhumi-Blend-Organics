@@ -2,24 +2,36 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { fetchOrders, orderStatusLabel, type AccountOrder } from "@/lib/account";
+import { fetchOrders, orderStatusLabel, startOrderPayment, type AccountOrder } from "@/lib/account";
 import { ApiError } from "@/lib/api";
-import { useSession } from "@/lib/auth";
-import { formatAddress, rupees } from "@/lib/checkout";
-import { errorBox, primaryButton, sectionHeading } from "./ui";
+import { logout, useSession } from "@/lib/auth";
+import { formatAddress, payForOrder, rupees, type PaymentParams } from "@/lib/checkout";
+import type { RazorpaySuccess } from "@/lib/razorpay";
+import { errorBox, primaryButton, sectionHeading, successBox } from "./ui";
 
 type State =
   | { status: "loading" }
   | { status: "error"; message: string }
   | { status: "ready"; orders: AccountOrder[] };
 
+/** A payment that went through but wasn't confirmed yet: confirming it again must never ask for money twice. */
+type Unconfirmed = { number: number; accessToken: string; payment: PaymentParams; response: RazorpaySuccess };
+
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
 // /my-account/orders — the orders placed while logged in, newest first; each
-// opens to show what was in it, where it goes and its tracking number.
+// opens to show what was in it, where it goes and its tracking number. An order
+// still waiting for its payment (the shopper left the pay step, or closed the
+// Razorpay window) has a "Pay now" button under it that opens Razorpay again.
 export function OrdersView() {
   const token = useSession()?.token;
   const [state, setState] = useState<State>({ status: "loading" });
+  // Bumped after a payment so the list is fetched again (the order is "Processing" now).
+  const [reloadKey, setReloadKey] = useState(0);
+  // Which order is being paid (its button is busy), what to tell the shopper about it, and an unconfirmed payment.
+  const [paying, setPaying] = useState<number | null>(null);
+  const [notice, setNotice] = useState<{ number: number; text: string; tone: "info" | "error" } | null>(null);
+  const [unconfirmed, setUnconfirmed] = useState<Unconfirmed | null>(null);
 
   useEffect(() => {
     if (!token) return;
@@ -39,7 +51,45 @@ export function OrdersView() {
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, [token, reloadKey]);
+
+  async function payNow(order: AccountOrder) {
+    if (!token || paying !== null) return;
+    setPaying(order.number);
+    setNotice(null);
+    const say = (text: string, tone: "info" | "error" = "error") => setNotice({ number: order.number, text, tone });
+
+    try {
+      // Either confirm a payment that already went through, or start a fresh one (which gives a new order token).
+      const resumed = unconfirmed?.number === order.number ? unconfirmed : null;
+      const { accessToken, payment } = resumed ?? (await startOrderPayment(token, order.number));
+      const result = await payForOrder({ number: order.number, accessToken }, payment, {
+        onFailed: (text) => say(text),
+        resume: resumed?.response ?? null,
+      });
+
+      if (result.type === "paid") {
+        setUnconfirmed(null);
+        say("Payment received. Thank you! Your order is now being processed.", "info");
+        setReloadKey((key) => key + 1);
+      } else if (result.type === "closed") {
+        say("The payment window was closed. Press Pay now when you are ready.", "info");
+      } else if (result.type === "failed") {
+        say(result.message);
+      } else {
+        if (result.retryable) setUnconfirmed({ number: order.number, accessToken, payment, response: result.response });
+        say(result.message);
+      }
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        logout(); // the login ran out: AccountShell shows the login form
+        return;
+      }
+      say(error instanceof ApiError ? error.message : "We couldn't start the payment just now. Please try again.");
+    } finally {
+      setPaying(null);
+    }
+  }
 
   if (!token) return null; // AccountShell shows the login form instead
 
@@ -136,6 +186,20 @@ export function OrdersView() {
                   )}
                 </div>
               </details>
+
+              {order.canPay && (
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-[3px] border border-[#eadcb6] bg-[#fbf3e0] px-4 py-3 text-[#6b4a10]">
+                  <p className="text-[14px] leading-5">This order is waiting for its payment.</p>
+                  <button type="button" onClick={() => payNow(order)} disabled={paying !== null} className={`${primaryButton} !h-11 !px-6`}>
+                    {paying === order.number ? "Opening…" : unconfirmed?.number === order.number ? "Confirm payment" : "Pay now"}
+                  </button>
+                </div>
+              )}
+              {notice?.number === order.number && (
+                <p role={notice.tone === "error" ? "alert" : "status"} className={`${notice.tone === "error" ? errorBox : successBox} mt-2`}>
+                  {notice.text}
+                </p>
+              )}
             </li>
           ))}
         </ul>

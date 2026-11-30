@@ -96,7 +96,7 @@ export function createApp({
   app.use("/api/blog-comments", commentLimiter, blogCommentRoutes());
   // The reviews on a product page (read the approved ones, send a new one). Before the catalogue routes: same /products/<slug> address.
   app.use("/api/products/:slug/reviews", reviewRoutes({ env }));
-  app.use("/api/account", accountRoutes({ env, mailer, onRegistered: createWelcomeNotifier({ env, mailer }) }));
+  app.use("/api/account", accountRoutes({ env, mailer, gateway: payments, onRegistered: createWelcomeNotifier({ env, mailer }) }));
   app.use("/api", catalogRoutes());
   app.use("/api", orderRoutes({ env, gateway: payments, notifier, onPlaced: newOrderEmail }));
 
@@ -107,7 +107,7 @@ export function createApp({
   admin.use("/products", adminProductRoutes(notifier));
   admin.use("/categories", adminCategoryRoutes(notifier));
   admin.use("/coupons", adminCouponRoutes());
-  admin.use("/orders", adminOrderRoutes(notifier));
+  admin.use("/orders", adminOrderRoutes(notifier, payments));
   admin.use("/uploads", adminUploadRoutes(images));
   admin.use("/stats", adminStatsRoutes());
   admin.use("/customers", adminCustomerRoutes());

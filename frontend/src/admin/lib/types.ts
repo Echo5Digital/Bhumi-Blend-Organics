@@ -54,7 +54,7 @@ export type OrderDetail = {
   paymentMethod: string;
   paidAt?: string;
   tracking?: { carrier?: string; trackingNumber: string; shippedAt?: string };
-  payment: { provider: string; razorpayOrderId?: string; razorpayPaymentId?: string; lastError?: string };
+  payment: { provider: string; razorpayOrderId?: string; razorpayPaymentId?: string; lastError?: string; refundId?: string; refundProcessedAt?: string };
   stockReduced: boolean;
   notes: OrderNote[];
 };
