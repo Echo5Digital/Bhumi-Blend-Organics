@@ -70,7 +70,7 @@ export const categories: Category[] = [
     slug: "hair",
     metaTitle: "Hair Care | Bhumi Blend Organics",
     metaDescription:
-      "Restore strength, reduce hair fall and nourish your scalp with Bhumi Blend's plant-based Ayurvedic hair oil, shampoos, conditioner and rosemary water.",
+      "Bhumi Blend's Ayurvedic hair care products, including herbal hair oils, natural shampoos and hair treatments to nourish hair and support healthy growth.",
     eyebrow: "Ayurvedic Hair Care",
     heading: "Stronger, Healthier Hair",
     headingAccent: "Naturally",
@@ -119,7 +119,7 @@ export const categories: Category[] = [
     slug: "face",
     metaTitle: "Skin Care | Bhumi Blend Organics",
     metaDescription:
-      "Support clear, glowing skin with Bhumi Blend's Ayurvedic anti-ageing cream, saffron gel, under eye cream, vitamin C serum, aloe vera gel and Gua Sha tool.",
+      "Shop Bhumi Blend's Ayurvedic face care products, including natural face creams, serums and aloe vera gel for healthy, glowing and nourished skin.",
     eyebrow: "Ayurvedic Skin Care",
     heading: "Radiant Skin with",
     headingAccent: "Natural Care",
@@ -171,7 +171,7 @@ export const categories: Category[] = [
     slug: "body",
     metaTitle: "Body Care | Bhumi Blend Organics",
     metaDescription:
-      "Hydrate, soften and protect your skin with Bhumi Blend's almond butter body lotion and shea butter, Nalpamaram and sandalwood soaps.",
+      "Shop Bhumi Blend's natural Ayurvedic body care products, including herbal soaps and nourishing body lotions for soft, healthy and hydrated skin.",
     eyebrow: "Ayurvedic Body Care",
     heading: "Deep Nourishment for",
     headingAccent: "Your Skin",
