@@ -2,12 +2,12 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { ApiError } from "@/lib/api";
-import { login, resendVerification, startRegistration, verifyRegistration } from "@/lib/auth";
+import { login, requestPasswordReset, resendVerification, startRegistration, verifyRegistration } from "@/lib/auth";
 import { validateEmail } from "@/lib/checkout";
 import { TextField } from "@/components/checkout/Fields";
 import { devNote, errorBox, primaryButton, successBox, textLink } from "./ui";
 
-type Mode = "login" | "register";
+type Mode = "login" | "register" | "forgot";
 type Errors = Record<string, string>;
 
 const MIN_PASSWORD = 8;
@@ -21,6 +21,10 @@ const CODE_LENGTH = 6;
 // 6-digit code; the account is only created when that code is entered. A
 // successful login or code stores the session (lib/auth.ts), which makes
 // AccountShell swap this card for the dashboard.
+//
+// "Forgot your password?" (a link under the password box) turns the card into an email box; the backend
+// emails a link to /my-account/reset-password (ResetPasswordForm) if an account has that address, and the
+// card says so in words that are the same whether or not it does.
 export function AuthForms() {
   const [mode, setMode] = useState<Mode>("login");
   const [values, setValues] = useState({ firstName: "", lastName: "", email: "", password: "" });
@@ -35,6 +39,8 @@ export function AuthForms() {
   const [notice, setNotice] = useState("");
   // "console" = no SMTP yet (development): the code was printed in the backend's terminal, not emailed.
   const [delivery, setDelivery] = useState<"email" | "console">("email");
+  // "Forgot your password?": the address the reset link was asked for (set once the backend has answered).
+  const [resetSentTo, setResetSentTo] = useState<string | null>(null);
 
   // "Resend code" unlocks when the countdown reaches zero.
   useEffect(() => {
@@ -61,10 +67,33 @@ export function AuthForms() {
   function switchTo(next: Mode) {
     setMode(next);
     setSentTo(null);
+    setResetSentTo(null);
     setCode("");
     setErrors({});
     setFormError("");
     setNotice("");
+  }
+
+  async function submitForgot(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setFormError("");
+    const emailError = validateEmail(values.email);
+    setErrors(emailError ? { email: emailError } : {});
+    if (emailError) {
+      document.getElementById("auth-email")?.focus();
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const sent = await requestPasswordReset(values.email.trim());
+      setDelivery(sent.delivery);
+      setResetSentTo(values.email.trim());
+    } catch (error) {
+      setFormError(error instanceof ApiError ? (error.fields.email ?? error.message) : "Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   function backToDetails() {
@@ -189,7 +218,74 @@ export function AuthForms() {
 
   return (
     <div className="mx-auto w-full max-w-[480px] overflow-hidden rounded-2xl border border-[#eadcb6] bg-white shadow-[0_18px_36px_-28px_rgba(120,85,20,0.5)]">
-      {verifying ? (
+      {mode === "forgot" ? (
+        resetSentTo ? (
+          <div className="space-y-4 p-6 sm:p-8">
+            <div>
+              <h2 className="font-serif text-[22px] leading-snug text-[#222]">Check your email</h2>
+              <p className="mt-2 font-system text-[14px] leading-6 text-[#555]">
+                If an account exists for <strong className="font-semibold wrap-break-word text-[#222]">{resetSentTo}</strong>, we&apos;ve sent a link to reset
+                your password. The link works for 1 hour. If you can&apos;t find the email, check your spam folder.
+              </p>
+            </div>
+
+            {delivery === "console" && (
+              <p className={devNote}>
+                <strong className="font-semibold">Developer note:</strong> email isn&apos;t set up yet (no SMTP details in{" "}
+                <code>backend/.env</code>), so nothing was emailed. The email, with its link, is printed in the terminal running the backend
+                (<code>npm run dev</code> in the <code>backend</code> folder). This note never shows on the live site.
+              </p>
+            )}
+
+            <button type="button" onClick={() => switchTo("login")} className={`${primaryButton} w-full`}>
+              Back to log in
+            </button>
+            <p className="text-center font-system text-[14px] text-[#555]">
+              Wrong address?{" "}
+              <button type="button" onClick={() => setResetSentTo(null)} className={`${textLink} font-semibold`}>
+                Try another email
+              </button>
+            </p>
+          </div>
+        ) : (
+          <form aria-label="Reset your password" noValidate onSubmit={submitForgot} className="space-y-4 p-6 sm:p-8">
+            <div>
+              <h2 className="font-serif text-[22px] leading-snug text-[#222]">Reset your password</h2>
+              <p className="mt-2 font-system text-[14px] leading-6 text-[#555]">
+                Enter your email address and we&apos;ll send you a link to choose a new password.
+              </p>
+            </div>
+
+            <TextField
+              id="auth-email"
+              label="Email address"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              value={values.email}
+              error={errors.email}
+              onChange={set("email")}
+            />
+
+            {formError && (
+              <p role="alert" className={errorBox}>
+                {formError}
+              </p>
+            )}
+
+            <button type="submit" disabled={busy} className={`${primaryButton} w-full`}>
+              {busy ? "Sending…" : "Send reset link"}
+            </button>
+
+            <p className="text-center font-system text-[14px] text-[#555]">
+              Remembered it?{" "}
+              <button type="button" onClick={() => switchTo("login")} className={`${textLink} font-semibold`}>
+                Log in
+              </button>
+            </p>
+          </form>
+        )
+      ) : verifying ? (
         <form
           aria-label="Verify your email"
           noValidate
@@ -305,6 +401,13 @@ export function AuthForms() {
             error={errors.password}
             onChange={set("password")}
           />
+          {mode === "login" && (
+            <p className="-mt-2 text-right font-system text-[14px]">
+              <button type="button" onClick={() => switchTo("forgot")} className={textLink}>
+                Forgot your password?
+              </button>
+            </p>
+          )}
           {mode === "register" && !errors.password && (
             <p className="-mt-2 font-system text-[12px] leading-4 text-[#777]">
               At least {MIN_PASSWORD} characters. We&apos;ll email you a code to confirm your address.

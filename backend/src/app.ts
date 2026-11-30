@@ -28,9 +28,10 @@ import { reviewRoutes } from "./routes/reviews.js";
 import { razorpayWebhook } from "./routes/webhooks.js";
 import { createCloudinaryStore, type ImageStore } from "./services/images.js";
 import { createMailer, type Mailer } from "./services/mailer.js";
-import { createNewOrderNotifier } from "./services/orderNotifications.js";
+import { createFailedOrderNotifier, createNewOrderNotifier } from "./services/orderNotifications.js";
 import { createRazorpayGateway, type PaymentGateway } from "./services/payments.js";
 import { createStorefrontNotifier, type StorefrontNotifier } from "./services/storefront.js";
+import { createResetPasswordNotifier } from "./services/resetPasswordEmail.js";
 import { createWelcomeNotifier } from "./services/welcomeEmail.js";
 
 export type AppDeps = {
@@ -72,8 +73,11 @@ export function createApp({
   // The "New order" email to the shop owner, sent when an order is placed (paid, or confirmed with Pay Now).
   const newOrderEmail = createNewOrderNotifier({ env, mailer });
 
+  // The "Failed order" email to the shopper, sent when Razorpay reports that their payment failed.
+  const failedOrderEmail = createFailedOrderNotifier({ env, mailer });
+
   // Razorpay signs the exact bytes it sends, so this one route reads the raw body.
-  app.post("/api/webhooks/razorpay", express.raw({ type: "application/json", limit: "1mb" }), razorpayWebhook(payments, notifier, newOrderEmail));
+  app.post("/api/webhooks/razorpay", express.raw({ type: "application/json", limit: "1mb" }), razorpayWebhook(payments, notifier, newOrderEmail, failedOrderEmail));
 
   // Admin requests can carry a whole product page's content; everything else is small.
   app.use("/api/admin", express.json({ limit: "2mb" }));
@@ -96,7 +100,7 @@ export function createApp({
   app.use("/api/blog-comments", commentLimiter, blogCommentRoutes());
   // The reviews on a product page (read the approved ones, send a new one). Before the catalogue routes: same /products/<slug> address.
   app.use("/api/products/:slug/reviews", reviewRoutes({ env }));
-  app.use("/api/account", accountRoutes({ env, mailer, gateway: payments, onRegistered: createWelcomeNotifier({ env, mailer }) }));
+  app.use("/api/account", accountRoutes({ env, mailer, gateway: payments, onRegistered: createWelcomeNotifier({ env, mailer }), onPasswordReset: createResetPasswordNotifier({ env, mailer }) }));
   app.use("/api", catalogRoutes());
   app.use("/api", orderRoutes({ env, gateway: payments, notifier, onPlaced: newOrderEmail }));
 

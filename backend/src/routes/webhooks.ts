@@ -2,7 +2,7 @@ import type { RequestHandler } from "express";
 import { HttpError } from "../lib/httpError.js";
 import { toPaise } from "../lib/money.js";
 import { Order } from "../models/Order.js";
-import { silentOrderNotifier, type NewOrderNotifier } from "../services/orderNotifications.js";
+import { silentFailedOrderNotifier, silentOrderNotifier, type FailedOrderNotifier, type NewOrderNotifier } from "../services/orderNotifications.js";
 import { recordRefundEvent } from "../services/orderAdmin.js";
 import { markOrderPaid } from "../services/orders.js";
 import type { PaymentGateway } from "../services/payments.js";
@@ -26,7 +26,12 @@ type RazorpayEvent = {
   };
 };
 
-export function razorpayWebhook(gateway: PaymentGateway, notifier: StorefrontNotifier = silentNotifier, onPlaced: NewOrderNotifier = silentOrderNotifier): RequestHandler {
+export function razorpayWebhook(
+  gateway: PaymentGateway,
+  notifier: StorefrontNotifier = silentNotifier,
+  onPlaced: NewOrderNotifier = silentOrderNotifier,
+  onFailed: FailedOrderNotifier = silentFailedOrderNotifier,
+): RequestHandler {
   return async (req, res) => {
     const raw: unknown = req.body;
     if (!Buffer.isBuffer(raw) || !gateway.verifyWebhookSignature(raw, req.get("x-razorpay-signature"))) {
@@ -60,6 +65,8 @@ export function razorpayWebhook(gateway: PaymentGateway, notifier: StorefrontNot
         // The shopper can retry on the same Razorpay order, so only note the reason.
         order.set("payment.lastError", payment.error_description ?? "Payment failed");
         await order.save();
+        // The shopper is told by email, unless the order was already cancelled (then there is nothing to retry).
+        if (order.fulfilmentStatus !== "cancelled") await onFailed(order.toObject());
       }
     }
 

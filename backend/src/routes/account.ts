@@ -12,7 +12,9 @@ import { Order } from "../models/Order.js";
 import type { Mailer } from "../services/mailer.js";
 import { checkoutParams, hashToken, newAccessToken } from "../services/orders.js";
 import type { PaymentGateway } from "../services/payments.js";
+import { finishPasswordReset, startPasswordReset } from "../services/passwordReset.js";
 import { OTP_LENGTH, resendCode, startRegistration, verifyCode } from "../services/registration.js";
+import { silentResetPasswordNotifier, type ResetPasswordNotifier } from "../services/resetPasswordEmail.js";
 import { silentWelcomeNotifier, type WelcomeNotifier } from "../services/welcomeEmail.js";
 
 // Shopper accounts: register (with an emailed one-time code), log in, edit
@@ -41,6 +43,10 @@ const loginSchema = z.object({
   email: z.string().trim().toLowerCase().max(254),
   password: z.string().min(1).max(200),
 });
+
+// (trimmed first: a phone keyboard likes to add a space after an address)
+const forgotSchema = z.object({ email: z.string().trim().pipe(emailSchema) });
+const resetSchema = z.object({ token: z.string().trim().min(20, "This reset link is incomplete.").max(200), password });
 
 const updateSchema = z
   .object({
@@ -78,12 +84,15 @@ export function accountRoutes({
   mailer,
   gateway,
   onRegistered = silentWelcomeNotifier,
+  onPasswordReset = silentResetPasswordNotifier,
 }: {
   env: Env;
   mailer: Mailer;
   /** For "Pay now" on an order that is still waiting for its payment. */
   gateway: PaymentGateway;
   onRegistered?: WelcomeNotifier;
+  /** Emails a shopper the link for choosing a new password. */
+  onPasswordReset?: ResetPasswordNotifier;
 }): Router {
   const router = Router();
   const registerLimiter = createLimiter(env, { windowMinutes: 60, max: 10, message: "Too many sign-ups from this connection. Please try again later." });
@@ -131,6 +140,38 @@ export function accountRoutes({
       token: signCustomerToken(env, String(customer._id)),
       customer: publicCustomer(customer.toObject() as unknown as CustomerDoc),
     });
+  });
+
+  // "Forgot your password?": the shopper types their email and, if an account has it, gets a link by email.
+  // The answer is the same whether or not it does (and whether or not a link was sent), so this can't be used
+  // to find out who has an account. The link's address comes from our own settings, never from the request.
+  const forgotLimiter = createLimiter(env, { windowMinutes: 15, max: 10, message: "Too many requests. Please try again in a few minutes." });
+  const resetLimiter = createLimiter(env, { windowMinutes: 15, max: 20, message: "Too many attempts. Please wait a few minutes." });
+  const shopAddress = (env.STOREFRONT_URL ?? env.CLIENT_ORIGINS[0] ?? "http://localhost:3000").replace(/\/+$/, "");
+
+  router.post("/forgot-password", forgotLimiter, async (req, res) => {
+    const { email } = parse(forgotSchema, req.body);
+    // Like sign-up: a live site that can't email says so, rather than pretending a link is on its way.
+    if (!mailer.configured && env.NODE_ENV === "production") {
+      throw HttpError.unavailable("Email is not set up yet, so we can't send reset links.", "EMAIL_NOT_CONFIGURED");
+    }
+    const started = await startPasswordReset(email);
+    if (started) {
+      const link = `${shopAddress}/my-account/reset-password?token=${encodeURIComponent(started.token)}`;
+      const { customer } = started;
+      // Sent after the answer, so how long this takes can't give away whether the address has an account.
+      void onPasswordReset({ email: customer.email, firstName: customer.firstName, lastName: customer.lastName }, link).catch((error: unknown) =>
+        console.error("Password-reset email failed:", error instanceof Error ? error.message : error),
+      );
+    }
+    res.json({ status: "reset_link_sent_if_account_exists", delivery: mailer.configured ? "email" : "console" });
+  });
+
+  // The link's page asks for a new password and sends it here with the token from the link.
+  router.post("/reset-password", resetLimiter, async (req, res) => {
+    const { token, password: newPassword } = parse(resetSchema, req.body);
+    await finishPasswordReset(token, newPassword);
+    res.json({ status: "password_changed" });
   });
 
   // Everything below needs a logged-in shopper.

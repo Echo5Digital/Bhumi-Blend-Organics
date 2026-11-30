@@ -4,6 +4,7 @@ import { Order } from "../models/Order.js";
 import { getSettings } from "../models/Setting.js";
 import { loadCustomerOrderEmail, renderCustomerOrderEmail } from "./customerOrderEmail.js";
 import type { RenderedEmail } from "./emailParts.js";
+import { loadFailedOrderEmail, renderFailedOrderEmail } from "./failedOrderEmail.js";
 import type { Mailer } from "./mailer.js";
 import { loadNewOrderEmail, parseRecipients, renderNewOrderEmail, type EmailOrder, type NewOrderEmailSettings, type RenderContext } from "./newOrderEmail.js";
 
@@ -12,6 +13,12 @@ export type NewOrderNotifier = (order: OrderDoc) => Promise<void>;
 
 /** For tests and apps that don't send mail. */
 export const silentOrderNotifier: NewOrderNotifier = async () => {};
+
+/** Called when Razorpay reports that the payment for an order failed. Never throws. */
+export type FailedOrderNotifier = (order: OrderDoc) => Promise<void>;
+
+/** For tests and apps that don't send mail. */
+export const silentFailedOrderNotifier: FailedOrderNotifier = async () => {};
 
 /** An order as the email templates want it. */
 export function toEmailOrder(order: OrderDoc): EmailOrder {
@@ -38,7 +45,7 @@ const addNote = (orderId: unknown, text: string) =>
 
 type Delivery = {
   /** Which "already sent" marker on the order this email uses. */
-  flag: "newOrderEmailSentAt" | "customerEmailSentAt";
+  flag: "newOrderEmailSentAt" | "customerEmailSentAt" | "failedEmailSentAt";
   /** What to call it in the order's notes. */
   name: string;
   settings: NewOrderEmailSettings;
@@ -68,6 +75,32 @@ async function deliver(order: OrderDoc, mailer: Mailer, { flag, name, settings, 
   }
 }
 
+/** The shop's name, address and contact details, as every email is rendered with them. */
+async function renderContextFor(env: Pick<Env, "STOREFRONT_URL">): Promise<RenderContext> {
+  const { storeName, contactEmail, contactPhone } = await getSettings();
+  return { siteName: storeName, storefrontUrl: env.STOREFRONT_URL?.replace(/\/+$/, ""), contactEmail: contactEmail || undefined, contactPhone: contactPhone || undefined };
+}
+
+/**
+ * When the payment for an order fails (Razorpay's `payment.failed` webhook): the shopper gets the "Failed
+ * order" email, at the address they gave at checkout, telling them to come back and try another way to pay.
+ * It can be switched off in the admin, goes out once per order (a second failed try says nothing more), and a
+ * problem sending it is written on the order and never reaches Razorpay's webhook.
+ */
+export function createFailedOrderNotifier({ env, mailer }: { env: Pick<Env, "STOREFRONT_URL">; mailer: Mailer }): FailedOrderNotifier {
+  return async (order) => {
+    try {
+      const settings = await loadFailedOrderEmail();
+      const { valid } = parseRecipients(order.email);
+      if (settings.enabled && valid.length > 0) {
+        await deliver(order, mailer, { flag: "failedEmailSentAt", name: "Failed-order", settings, to: valid, render: async () => renderFailedOrderEmail(toEmailOrder(order), settings, await renderContextFor(env)) });
+      }
+    } catch (error) {
+      console.error(`Failed-order email for #${order.number} failed:`, error instanceof Error ? error.message : error);
+    }
+  };
+}
+
 /**
  * When an order is placed: the shop owner gets the "New order" email (to the recipients saved in the admin,
  * or ORDER_NOTIFY_EMAILS) and the shopper gets the "Order received" email (to the address they gave at
@@ -81,10 +114,7 @@ export function createNewOrderNotifier({
   env: Pick<Env, "ORDER_NOTIFY_EMAILS" | "STOREFRONT_URL">;
   mailer: Mailer;
 }): NewOrderNotifier {
-  const renderContext = async (): Promise<RenderContext> => {
-    const { storeName, contactEmail, contactPhone } = await getSettings();
-    return { siteName: storeName, storefrontUrl: env.STOREFRONT_URL?.replace(/\/+$/, ""), contactEmail: contactEmail || undefined, contactPhone: contactPhone || undefined };
-  };
+  const renderContext = () => renderContextFor(env);
 
   return async (order) => {
     // the shop owner

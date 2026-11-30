@@ -5,15 +5,19 @@ import { HttpError } from "../../lib/httpError.js";
 import { parse } from "../../lib/validation.js";
 import { Setting, getSettings } from "../../models/Setting.js";
 import { DEFAULT_CUSTOMER_HEADING, DEFAULT_CUSTOMER_SUBJECT, loadCustomerOrderEmail, renderCustomerOrderEmail } from "../../services/customerOrderEmail.js";
+import { DEFAULT_FAILED_HEADING, DEFAULT_FAILED_SUBJECT, loadFailedOrderEmail, renderFailedOrderEmail } from "../../services/failedOrderEmail.js";
 import type { Mailer } from "../../services/mailer.js";
+import { DEFAULT_RESET_HEADING, DEFAULT_RESET_SUBJECT, loadResetPasswordEmail, renderResetPasswordEmail } from "../../services/resetPasswordEmail.js";
 import { DEFAULT_HEADING, DEFAULT_SUBJECT, PLACEHOLDERS, loadNewOrderEmail, parseRecipients, renderNewOrderEmail, sampleOrder, type NewOrderEmailSettings, type RenderContext } from "../../services/newOrderEmail.js";
 import { DEFAULT_WELCOME_HEADING, DEFAULT_WELCOME_SUBJECT, WELCOME_PLACEHOLDERS, loadWelcomeEmail, previewHtml, renderWelcomeEmail, sampleCustomer } from "../../services/welcomeEmail.js";
 
-// Settings → Emails in the admin. Three emails, each with the same screen: switch it on or off, its wording,
+// Settings → Emails in the admin. Five emails, each with the same screen: switch it on or off, its wording,
 // a live preview of it built from made-up data, and a button that sends a test copy.
 //   new-order       goes to the shop owner (the recipients are set here)
 //   order-received  goes to the customer who placed the order
+//   failed-order    goes to the customer when the payment for their order fails
 //   welcome         goes to a customer when they create an account
+//   reset-password  goes to a customer who chose "Forgot your password?" (always on: it can't be switched off)
 
 const owner = z.object({
   enabled: z.boolean(),
@@ -28,6 +32,8 @@ const owner = z.object({
   format: z.enum(["html", "plain"]),
 });
 const customer = owner.omit({ recipients: true });
+// "enabled" is accepted but ignored for the reset email: it is always on.
+const alwaysOn = customer.extend({ enabled: z.boolean().optional() });
 
 export function adminEmailRoutes({ env, mailer }: { env: Env; mailer: Mailer }): Router {
   const router = Router();
@@ -44,6 +50,7 @@ export function adminEmailRoutes({ env, mailer }: { env: Env; mailer: Mailer }):
       placeholders: PLACEHOLDERS as readonly string[],
       field: "newOrderEmail",
       recipientsEditable: true,
+      canDisable: true,
       schema: owner,
       defaults: { recipients: env.ORDER_NOTIFY_EMAILS ?? "", subject: DEFAULT_SUBJECT, heading: DEFAULT_HEADING },
       load: () => loadNewOrderEmail(env),
@@ -58,10 +65,26 @@ export function adminEmailRoutes({ env, mailer }: { env: Env; mailer: Mailer }):
       placeholders: PLACEHOLDERS as readonly string[],
       field: "customerOrderEmail",
       recipientsEditable: false,
+      canDisable: true,
       schema: customer,
       defaults: { recipients: "", subject: DEFAULT_CUSTOMER_SUBJECT, heading: DEFAULT_CUSTOMER_HEADING },
       load: () => loadCustomerOrderEmail(),
       build: (settings: NewOrderEmailSettings, context: RenderContext) => renderCustomerOrderEmail(sampleOrder(), settings, context),
+    },
+    "failed-order": {
+      title: "Failed order",
+      description: "Sent to the customer when the payment for their order fails.",
+      intro: "This email goes to the customer, at the address they entered at checkout, when the payment for their order fails (for example a declined card). It tells them to come back and try a different method of payment.",
+      recipientLine: "The customer who placed the order (the email address they entered at checkout).",
+      sample: "a sample order",
+      placeholders: PLACEHOLDERS as readonly string[],
+      field: "failedOrderEmail",
+      recipientsEditable: false,
+      canDisable: true,
+      schema: customer,
+      defaults: { recipients: "", subject: DEFAULT_FAILED_SUBJECT, heading: DEFAULT_FAILED_HEADING },
+      load: () => loadFailedOrderEmail(),
+      build: (settings: NewOrderEmailSettings, context: RenderContext) => renderFailedOrderEmail(sampleOrder(), settings, context),
     },
     welcome: {
       title: "New account",
@@ -72,10 +95,28 @@ export function adminEmailRoutes({ env, mailer }: { env: Env; mailer: Mailer }):
       placeholders: WELCOME_PLACEHOLDERS as readonly string[],
       field: "welcomeEmail",
       recipientsEditable: false,
+      canDisable: true,
       schema: customer,
       defaults: { recipients: "", subject: DEFAULT_WELCOME_SUBJECT, heading: DEFAULT_WELCOME_HEADING },
       load: () => loadWelcomeEmail(),
       build: (settings: NewOrderEmailSettings, context: RenderContext) => renderWelcomeEmail(sampleCustomer(), settings, context),
+    },
+    "reset-password": {
+      title: "Reset password",
+      description: "Sent to a customer who asks to reset their forgotten password.",
+      intro: "This email goes to a customer, at the address they typed, when they choose \"Forgot your password?\" on the login form. It carries the link where they choose a new password. It is always on: without it, a customer who forgets their password could not get back in.",
+      recipientLine: "The customer who asked to reset their password (the email address they typed).",
+      sample: "a sample customer",
+      placeholders: WELCOME_PLACEHOLDERS as readonly string[],
+      field: "resetPasswordEmail",
+      recipientsEditable: false,
+      canDisable: false,
+      schema: alwaysOn,
+      defaults: { recipients: "", subject: DEFAULT_RESET_SUBJECT, heading: DEFAULT_RESET_HEADING },
+      load: () => loadResetPasswordEmail(),
+      // (the link in the preview and the test email goes nowhere: it carries a made-up token)
+      build: (settings: NewOrderEmailSettings, context: RenderContext) =>
+        renderResetPasswordEmail(sampleCustomer(), `${context.storefrontUrl ?? "https://example.com"}/my-account/reset-password?token=sample-token-for-the-preview`, settings, context),
     },
   } as const;
   type Kind = keyof typeof kinds;
@@ -109,6 +150,8 @@ export function adminEmailRoutes({ env, mailer }: { env: Env; mailer: Mailer }):
       title: kind.title,
       description: kind.description,
       recipientsEditable: kind.recipientsEditable,
+      // false = always on (no on/off switch on the screen)
+      canDisable: kind.canDisable,
       // the wording the screen shows for this email
       intro: kind.intro,
       recipientLine: kind.recipientLine,

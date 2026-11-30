@@ -87,7 +87,7 @@ describe("the customer's email itself", () => {
 
 // ---- the admin screen -----------------------------------------------------------
 
-describe("Settings → Emails (admin) with two emails", () => {
+describe("Settings → Emails (admin) with several emails", () => {
   const mail = fakeMailer();
   let ctx: Awaited<ReturnType<typeof startTestApp>>;
   let auth: { Authorization: string };
@@ -106,7 +106,9 @@ describe("Settings → Emails (admin) with two emails", () => {
     expect(body.emails).toEqual([
       { key: "new-order", title: "New order", description: expect.any(String), enabled: true, recipients: "owner-default@example.com" },
       { key: "order-received", title: "Order received", description: expect.any(String), enabled: true, recipients: "" },
+      { key: "failed-order", title: "Failed order", description: expect.any(String), enabled: true, recipients: "" },
       { key: "welcome", title: "New account", description: expect.any(String), enabled: true, recipients: "" },
+      { key: "reset-password", title: "Reset password", description: expect.any(String), enabled: true, recipients: "" },
     ]);
     expect((await ctx.api.get("/api/admin/emails")).status).toBe(401);
     expect((await ctx.api.get("/api/admin/emails").set(await customerHeader(ctx))).status).toBe(401);

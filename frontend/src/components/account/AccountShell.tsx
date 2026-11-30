@@ -26,6 +26,8 @@ const itemClass =
 // - Logged in: the account layout from the live site — a menu on the left, the
 //   page's content in a bordered panel on the right. On phones the menu becomes
 //   a row that scrolls sideways above the panel.
+// - The one exception is /my-account/reset-password (the link in the "Reset password"
+//   email): its own card is shown, whether or not anyone is logged in.
 //
 // Whether someone is logged in lives in the browser (lib/auth.ts), so the
 // server HTML is an empty placeholder until the page is interactive — a
@@ -36,6 +38,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const token = session?.token ?? null;
   const loggedIn = hydrated && session !== null;
+  const resetting = pathname.startsWith("/my-account/reset-password");
 
   // Check the saved login with the backend once per visit: refresh the shown
   // details, or log out if it has expired or the account was switched off.
@@ -67,13 +70,18 @@ export function AccountShell({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        {!hydrated && <div aria-hidden="true" className="min-h-[320px]" />}
-        {hydrated && !session && <AuthForms />}
+        {resetting && (
+          <div className="mx-auto w-full max-w-[480px] overflow-hidden rounded-2xl border border-[#eadcb6] bg-white shadow-[0_18px_36px_-28px_rgba(120,85,20,0.5)]">
+            {children}
+          </div>
+        )}
+        {!resetting && !hydrated && <div aria-hidden="true" className="min-h-[320px]" />}
+        {!resetting && hydrated && !session && <AuthForms />}
 
         {/* The page's content is always rendered (hidden until someone is logged in)
             so Next can prerender every route segment. `key` starts the page afresh
             whenever the login changes, so forms never keep a previous person's values. */}
-        <div hidden={!loggedIn} className={loggedIn ? "md:grid md:grid-cols-[330px_minmax(0,1fr)] md:items-start" : undefined}>
+        <div hidden={resetting || !loggedIn} className={!resetting && loggedIn ? "md:grid md:grid-cols-[330px_minmax(0,1fr)] md:items-start" : undefined}>
           {loggedIn && (
             <nav
               aria-label="Account"
@@ -104,7 +112,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
             key={session?.customer.id ?? "guest"}
             className="min-w-0 rounded-[3px] border border-[#ddd] bg-white p-6 font-system text-[15px] leading-[1.55] text-[#444] md:p-[30px]"
           >
-            {children}
+            {!resetting && children}
           </div>
         </div>
       </div>

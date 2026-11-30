@@ -6,10 +6,12 @@ import { useAuth } from "../lib/auth";
 import { useApi } from "../lib/useApi";
 import { SettingsTabs } from "./Settings";
 
-// Settings → Emails: the emails the shop sends. Three of them:
+// Settings → Emails: the emails the shop sends. Five of them:
 //   "New order"       goes to the shop owner when an order is placed (the recipients are set here)
 //   "Order received"  goes to the customer who placed the order
+//   "Failed order"    goes to the customer when the payment for their order fails
 //   "New account"     goes to a customer when they create an account
+//   "Reset password"  goes to a customer who chose "Forgot your password?" (always on: no on/off switch)
 // Each has the same screen, mirroring WooCommerce's: switch it on or off, its subject / heading / extra
 // text, and a live preview with a "send a test email" button.
 
@@ -22,6 +24,8 @@ type Payload = {
   description: string;
   /** false for the customer's emails: they go to the customer, so there is no recipient to type. */
   recipientsEditable: boolean;
+  /** false for an email that is always on (the password reset one): no on/off switch. */
+  canDisable?: boolean;
   /** The sentence under the screen's title, and what to show as the recipient when it can't be typed. */
   intro: string;
   recipientLine: string;
@@ -209,10 +213,14 @@ function NewOrderForm({ initial }: { initial: Payload }) {
             <tr>
               <th>Enable/Disable</th>
               <td>
-                <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  <input type="checkbox" checked={form.enabled} onChange={(event) => set("enabled", event.target.checked)} />
-                  Enable this email notification
-                </label>
+                {initial.canDisable === false ? (
+                  <>Always on. Customers who forget their password need this email to get back in.</>
+                ) : (
+                  <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    <input type="checkbox" checked={form.enabled} onChange={(event) => set("enabled", event.target.checked)} />
+                    Enable this email notification
+                  </label>
+                )}
               </td>
             </tr>
             {initial.recipientsEditable ? (
@@ -338,7 +346,7 @@ function NewOrderForm({ initial }: { initial: Payload }) {
   );
 }
 
-/** One email's screen (/settings/emails/new-order, /order-received or /welcome). */
+/** One email's screen (/settings/emails/new-order, /order-received, /failed-order, /welcome or /reset-password). */
 export function EmailScreen() {
   const { kind } = useParams();
   const { data, error } = useApi<Payload>(`/admin/emails/${encodeURIComponent(kind ?? "")}`);

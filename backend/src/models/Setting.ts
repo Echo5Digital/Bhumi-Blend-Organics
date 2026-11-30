@@ -44,6 +44,21 @@ const settingSchema = new Schema(
       additionalContent: { type: String, trim: true },
       format: { type: String, enum: ["html", "plain"] },
     },
+    /** Settings → Emails → Failed order (services/failedOrderEmail.ts): the email the shopper gets when their payment fails. No recipients: it goes to them. */
+    failedOrderEmail: {
+      enabled: { type: Boolean },
+      subject: { type: String, trim: true },
+      heading: { type: String, trim: true },
+      additionalContent: { type: String, trim: true },
+      format: { type: String, enum: ["html", "plain"] },
+    },
+    /** Settings → Emails → Reset password (services/resetPasswordEmail.ts): the email with the "choose a new password" link. No recipients, and no `enabled`: it is always on. */
+    resetPasswordEmail: {
+      subject: { type: String, trim: true },
+      heading: { type: String, trim: true },
+      additionalContent: { type: String, trim: true },
+      format: { type: String, enum: ["html", "plain"] },
+    },
     /** Settings → Emails → New account (services/welcomeEmail.ts): the welcome email a new customer gets. No recipients: it goes to them. */
     welcomeEmail: {
       enabled: { type: Boolean },

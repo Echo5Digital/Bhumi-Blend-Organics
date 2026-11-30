@@ -67,6 +67,19 @@ export function resendVerification(email: string) {
   return api<VerificationSent>("/account/register/resend", { method: "POST", body: { email } });
 }
 
+/**
+ * "Forgot your password?": the backend emails a link if an account has this address. It answers the same either way, so
+ * this can't be used to find out who has an account. `delivery` is "console" only while developing without SMTP.
+ */
+export function requestPasswordReset(email: string) {
+  return api<{ delivery: "email" | "console" }>("/account/forgot-password", { method: "POST", body: { email } });
+}
+
+/** The page behind the emailed link: the token from the link plus the new password. It does not log anyone in. */
+export function resetPassword(token: string, password: string) {
+  return api<{ status: string }>("/account/reset-password", { method: "POST", body: { token, password } });
+}
+
 export function logout() {
   store.update(() => null);
 }

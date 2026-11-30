@@ -17,6 +17,16 @@ const customerSchema = new Schema(
     /** When they proved they own the email (by entering the code we mailed). */
     emailVerifiedAt: { type: Date },
     lastLoginAt: { type: Date },
+    /**
+     * "Forgot password" (services/passwordReset.ts). Only a hash of the link's token is kept, never the token
+     * itself, so a copy of the database can't be used to reset anyone's password.
+     */
+    passwordResetHash: { type: String, select: false, index: true, sparse: true },
+    passwordResetExpiresAt: { type: Date },
+    /** When the last reset link was emailed, so one address can't be flooded with them. */
+    passwordResetSentAt: { type: Date },
+    /** Set when a password is reset: a login from before this moment stops working. */
+    passwordChangedAt: { type: Date },
   },
   { timestamps: true },
 );

@@ -28,12 +28,12 @@ const bearerToken = (req: Request) => {
   return header.startsWith("Bearer ") ? header.slice(7).trim() : "";
 };
 
-/** The user id inside a valid token for `role`, or null (bad signature, expired, wrong role...). */
-function subjectOf(secret: string, token: string, role: Role): string | null {
+/** The user id inside a valid token for `role` (and when the token was issued, in seconds), or null (bad signature, expired, wrong role...). */
+function tokenOf(secret: string, token: string, role: Role): { id: string; issuedAt: number } | null {
   try {
     const payload = jwt.verify(token, secret);
     if (typeof payload === "string" || payload.role !== role || !payload.sub) return null;
-    return payload.sub;
+    return { id: payload.sub, issuedAt: payload.iat ?? 0 };
   } catch {
     return null;
   }
@@ -46,7 +46,7 @@ export function requireAdmin(env: Pick<Env, "JWT_SECRET">): RequestHandler {
     const token = bearerToken(req);
     if (!token) throw HttpError.unauthorized("Please log in.");
 
-    const adminId = subjectOf(env.JWT_SECRET, token, "admin");
+    const adminId = tokenOf(env.JWT_SECRET, token, "admin")?.id;
     const admin = adminId ? await AdminUser.findById(adminId) : null;
     if (!admin || !admin.isActive) throw sessionExpired();
 
@@ -61,9 +61,12 @@ export function requireCustomer(env: Pick<Env, "JWT_SECRET">): RequestHandler {
     const token = bearerToken(req);
     if (!token) throw HttpError.unauthorized("Please log in.");
 
-    const customerId = subjectOf(env.JWT_SECRET, token, "customer");
-    const customer = customerId ? await Customer.findById(customerId).select("_id isActive") : null;
-    if (!customer || !customer.isActive) throw sessionExpired();
+    const login = tokenOf(env.JWT_SECRET, token, "customer");
+    const customer = login ? await Customer.findById(login.id).select("_id isActive passwordChangedAt") : null;
+    if (!login || !customer || !customer.isActive) throw sessionExpired();
+    // A login from before the password was reset (by "Forgot password") no longer counts. Compared in whole
+    // seconds, as the token's issue time is, so a login made right after the reset is never turned away.
+    if (customer.passwordChangedAt && login.issuedAt < Math.floor(customer.passwordChangedAt.getTime() / 1000)) throw sessionExpired();
 
     res.locals.customerId = String(customer._id);
     next();

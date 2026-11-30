@@ -73,6 +73,8 @@ const orderSchema = new Schema(
     newOrderEmailSentAt: { type: Date },
     /** The same for the "Order received" email to the customer. */
     customerEmailSentAt: { type: Date },
+    /** And for the "Failed order" email, sent when Razorpay reports that the payment failed. */
+    failedEmailSentAt: { type: Date },
     /** Notes on the order: private ones for the team, and ones the customer is meant to see. */
     notes: {
       type: [
