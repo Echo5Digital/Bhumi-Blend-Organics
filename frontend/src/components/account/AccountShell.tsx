@@ -9,13 +9,15 @@ import { logout, updateCustomer, useSession } from "@/lib/auth";
 import { useHydrated } from "@/lib/persistent-store";
 import { AuthForms } from "./AuthForms";
 
-const sections = [
+const sections: { label: string; href: string; /** Shown on phones only (below 768px). */ phoneOnly?: boolean }[] = [
   { label: "Dashboard", href: "/my-account" },
   { label: "Orders", href: "/my-account/orders" },
-  { label: "Downloads", href: "/my-account/downloads" },
+  // The saved hearts. The phone navbar has no heart icon, so this is where phones reach them;
+  // from 768px the navbar's own heart is there, so the menu doesn't repeat it.
+  { label: "Wishlist", href: "/wishlist", phoneOnly: true },
   { label: "Addresses", href: "/my-account/addresses" },
   { label: "Account Details", href: "/my-account/account-details" },
-] as const;
+];
 
 const itemClass =
   "block h-12 shrink-0 cursor-pointer px-5 text-left font-system text-[14px] leading-12 font-semibold whitespace-nowrap transition-colors duration-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-gold md:w-full";
@@ -96,7 +98,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
                     aria-current={current ? "page" : undefined}
                     className={`${itemClass} ${
                       current ? "bg-[#f0f0f1] text-brand-gold-dark" : "bg-[#f7f7f7] text-[#444] hover:text-brand-gold-dark"
-                    }`}
+                    } ${section.phoneOnly ? "md:hidden" : ""}`}
                   >
                     {section.label}
                   </Link>

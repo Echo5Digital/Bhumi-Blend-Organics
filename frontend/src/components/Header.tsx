@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CategoryMenu } from "@/components/CategoryMenu";
 import { HeaderActions } from "@/components/HeaderActions";
+import { HeaderSearch } from "@/components/HeaderSearch";
+import { HeaderSearchSection } from "@/components/HeaderSearchSection";
 import { HomeLink } from "@/components/HomeLink";
 import { MobileMenu } from "@/components/MobileMenu";
 import { navLinkClass } from "@/components/navLinkClass";
@@ -70,7 +72,15 @@ export function Header() {
         </nav>
 
         {/* Login · Wishlist · Cart (icons only below 1280px, phones included). */}
-        <HeaderActions />
+        {/* The search icon (before Login) loads its product list behind <Suspense>; until then the
+            same icon shows, switched off, so nothing moves. */}
+        <HeaderActions
+          search={
+            <Suspense fallback={<HeaderSearch items={[]} disabled />}>
+              <HeaderSearchSection />
+            </Suspense>
+          }
+        />
       </div>
     </header>
   );

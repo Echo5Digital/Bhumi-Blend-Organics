@@ -78,6 +78,63 @@ export async function getCategories(): Promise<CategoryEntry[]> {
   return result?.items ?? [];
 }
 
+/** One product as the homepage search box needs it. */
+export type SearchItem = {
+  slug: string;
+  name: string;
+  image: string;
+  price: number;
+  regularPrice?: number;
+  inStock?: boolean;
+  /** The product's category words in lower case ("hair", "face"...), so searching a category finds its products. */
+  keywords: string;
+};
+
+const BUILT_IN_CATEGORY_SLUGS = ["hair", "face", "body", "combo"];
+
+/**
+ * Every product on sale with the categories it belongs to, for the homepage search box (which
+ * filters this list in the browser, so nothing is fetched while someone types). A category that
+ * can't be read only costs its keyword: the products are still found by name.
+ */
+export async function getSearchIndex(): Promise<SearchItem[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalog");
+  const products = await getCatalogue();
+
+  const names = new Map<string, string>();
+  try {
+    for (const entry of await getCategories()) names.set(entry.slug, entry.name);
+  } catch {
+    // Built-in categories are still searched below.
+  }
+
+  const labels = new Map<string, Set<string>>();
+  await Promise.all(
+    [...new Set([...BUILT_IN_CATEGORY_SLUGS, ...names.keys()])].map(async (slug) => {
+      try {
+        const label = `${slug.replace(/-/g, " ")} ${names.get(slug) ?? ""}`.trim().toLowerCase();
+        for (const product of await getCategoryProducts(slug)) {
+          labels.set(product.slug, (labels.get(product.slug) ?? new Set<string>()).add(label));
+        }
+      } catch {
+        // Skip this category's keyword.
+      }
+    }),
+  );
+
+  return products.map(({ slug, name, image, price, regularPrice, inStock }) => ({
+    slug,
+    name,
+    image,
+    price,
+    ...(regularPrice !== undefined && { regularPrice }),
+    ...(inStock !== undefined && { inStock }),
+    keywords: [...(labels.get(slug) ?? [])].sort().join(" "),
+  }));
+}
+
 export type MenuCategories = {
   /** Categories with no hand-made page (hair, face, body and combo are already in the menus), with their card photo if they have one. */
   more: { name: string; href: string; image?: string }[];

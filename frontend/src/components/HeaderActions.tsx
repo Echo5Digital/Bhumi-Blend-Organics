@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { useSession } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import { useWishlist } from "@/lib/wishlist";
@@ -121,7 +122,10 @@ function ActionLink({
   );
 }
 
-export function HeaderActions() {
+// `search` is the navbar's search icon (components/HeaderSearch), which sits first in the cluster,
+// right before Login. It arrives as a ready-made element because it needs the product list, which
+// the server reads.
+export function HeaderActions({ search }: { search?: ReactNode }) {
   const wishlist = useWishlist();
   const cart = useCart();
   const loggedIn = useSession() !== null;
@@ -133,6 +137,7 @@ export function HeaderActions() {
     // the nav text. max-md:-mr-[5px] makes the last phone icon end exactly at
     // the page margin, mirroring the hamburger on the left.
     <div className="col-start-3 flex items-center justify-self-end max-md:-mr-[5px] md:gap-2 md:pt-6 lg:gap-4 xl:gap-7">
+      {search}
       {/* On very narrow phones (<360px) the three icons would crowd the logo, so
           Login moves into the menu there (see MobileMenu). */}
       <ActionLink
@@ -143,12 +148,15 @@ export function HeaderActions() {
       >
         <UserIcon />
       </ActionLink>
+      {/* Phones (<768px): no heart in the navbar. Wishlist is in the My Account menu instead (see
+          AccountShell), which leaves the room for the search icon before the account icon. */}
       <ActionLink
         href="/wishlist"
         label="Wishlist"
         showLabel={false}
         count={wishlist.slugs.length}
         bump={wishlist.version}
+        className="max-md:hidden"
       >
         <HeartIcon />
       </ActionLink>
