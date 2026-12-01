@@ -90,6 +90,9 @@ export type ProductDetail = {
 export const productDetails: ProductDetail[] = [
   {
     slug: "buy-pure-aloe-vera-gel",
+    seoTitle: "Buy Pure Aloe Vera Gel | Buy Organic Aloe Vera Gel Online India",
+    seoDescription:
+      "Buy Pure Aloe Vera Gel from Bhumi Blend, cold-pressed and chemical-free. Shop Organic Aloe Vera Gel Online India for soothing hydration.",
     sku: "BB-AHC-ALG-100",
     categories: ["Face", "Skin"],
     weight: "100g",
@@ -295,6 +298,9 @@ export const productDetails: ProductDetail[] = [
   {
     // Same slug the shop, the hair care page and the cards already used.
     slug: "aloe-pure-shampoo",
+    seoTitle: "Aloe Pure Shampoo 200ml | Dandruff Control & Scalp Care",
+    seoDescription:
+      "Shop Aloe Pure Shampoo 200ml. A sulphate-free, plant-based formula with aloe to reduce dandruff, hydrate the scalp, and strengthen hair naturally.",
     sku: "BB-ALOE-SHAM-200",
     categories: ["Hair", "All Products"],
     weight: "200ml",
@@ -470,6 +476,9 @@ export const productDetails: ProductDetail[] = [
   {
     // Same slug the shop, the home page and the skin care cards already used.
     slug: "ayurvedic-anti-aging-cream",
+    seoTitle: "Ayurvedic Anti-Aging Cream India | Organic Face Cream India - Bhumi Blend",
+    seoDescription:
+      "Get youthful, radiant skin with Bhumi Blend’s Ayurvedic Anti-Aging Cream, an organic face cream made with herbal ingredients.",
     sku: "BB-SKC-TRC-100",
     categories: ["Face", "Skin"],
     weight: "100g",
@@ -640,6 +649,9 @@ export const productDetails: ProductDetail[] = [
   {
     // Same slug the shop, the combo page and the cards already used.
     slug: "ayurvedic-exfoliation-glow-kit",
+    seoTitle: "Ayurvedic Exfoliation & Glow Kit - Bhumi Blend Organics",
+    seoDescription:
+      "Get radiant skin with Bhumi Blend’s Ayurvedic Exfoliation Glow Kit, crafted to gently exfoliate, remove impurities, and leave your skin smooth, fresh, and glowing.",
     // The live page shows no SKU and no size for this kit, so neither is set.
     categories: ["All Products", "Combo"],
     offer: {
@@ -746,6 +758,9 @@ export const productDetails: ProductDetail[] = [
   {
     // Same slug the shop, the combo page and the cards already used.
     slug: "ayurvedic-youth-revival-kit",
+    seoTitle: "Bhumi Blend Ayurvedic Youth Revival Kit | Anti-Ageing Skincare Set",
+    seoDescription:
+      "Bhumi Blend Ayurvedic Youth Revival Kit with anti-ageing cream, under-eye care & Gua Sha for firmer, radiant skin.",
     // The live page shows no SKU and no size for this kit, so neither is set.
     categories: ["All Products", "Combo"],
     summary: "Ancient wisdom for modern age-defying care.",
@@ -870,6 +885,9 @@ export const productDetails: ProductDetail[] = [
   {
     // Same slug the shop, the combo page and the cards already used.
     slug: "bhumi-blend-mens-combo",
+    seoTitle: "Bhumi Blend Men’s Combo - Bhumi Blend Organics",
+    seoDescription:
+      "Bhumi Blend Men’s Combo at ₹2999. Save 15% and get a FREE Original Gua Sha Face Tool for ancient-inspired beauty care.",
     sku: "BB-MC-2999",
     categories: ["Combo", "Men"],
     // The live page shows no size for this combo, so `weight` is not set.
@@ -939,6 +957,9 @@ export const productDetails: ProductDetail[] = [
     // Renamed from "premium-soap-set-of-3" at the user's request; the shop,
     // combo page and related lists all use this slug now.
     slug: "bhumi-blend-organics-premium-combo-3-soap-set",
+    seoTitle: "Bhumi Blend Organics Premium Soap Set of 3 - Bhumi Blend Organics",
+    seoDescription:
+      "Shop Bhumi Blend’s Premium Combo 3 Soap Set for naturally nourished, soft, and glowing skin. Enjoy gentle cleansing with luxurious herbal soaps.",
     // The live page shows no SKU and no size for this set, so neither is set.
     categories: ["All Products", "Combo"],
     summary:
@@ -1002,6 +1023,9 @@ export const productDetails: ProductDetail[] = [
     // Renamed from "premium-soap-set-of-6" at the user's request; the shop,
     // combo page and related lists all use this slug now.
     slug: "bhumi-blend-organics-premium-combo-6-soap-set",
+    seoTitle: "Bhumi Blend Organics Premium Soap Set of 6",
+    seoDescription:
+      "A perfect blend of tradition and skincare—because your skin deserves the best!",
     // The live page shows no SKU and no size for this set, so neither is set.
     categories: ["All Products", "Combo"],
     summary:
@@ -1136,6 +1160,9 @@ export const productDetails: ProductDetail[] = [
     // Renamed from "premium-combo-box" at the user's request; the shop, combo
     // page and related lists all use this slug now.
     slug: "bhumi-blend-premium-combo-box",
+    seoTitle: "Bhumi Blend Premium Combo Box - Bhumi Blend Organics",
+    seoDescription:
+      "Pure Kerala Beauty by Bhumi Blend. Enjoy radiant skin with a FREE Original Gua Sha Face Tool.",
     sku: "BB-WC-PR-4999",
     categories: ["Combo", "Woman"],
     // The live page shows no size for this box, so `weight` is not set.
@@ -1207,6 +1234,9 @@ export const productDetails: ProductDetail[] = [
   {
     // Same slug the shop, the home page, the hair care page and the cards already used.
     slug: "best-ayurvedic-hair-oil",
+    seoTitle: "Organic Hair Oil India | Best Ayurvedic Hair Oil | Kerala Ayurvedic Hair Oil",
+    seoDescription:
+      "Organic Hair Oil India, Best Ayurvedic Hair Oil for hair strength, growth & scalp nourishment. Kerala Ayurvedic Hair Oil.",
     sku: "BB-HC-AHT-200",
     categories: ["All Products", "Hair"],
     weight: "200ml",
@@ -1396,6 +1426,9 @@ export const productDetails: ProductDetail[] = [
   {
     // Same slug the shop, the combo page and the cards already used.
     slug: "bhumi-blend-starter-combo-box",
+    seoTitle: "Bhumi Blend Starter Combo Box - Bhumi Blend Organics",
+    seoDescription:
+      "Pure Kerala Beauty, Perfectly Crafted for You Gift the Best of Kerala’s Beauty – Only with Bhumi Blend",
     sku: "BB-WC-ST-1999",
     categories: ["Combo", "Woman"],
     // The live page shows no size for this box, so `weight` is not set.
@@ -1464,6 +1497,9 @@ export const productDetails: ProductDetail[] = [
   {
     // Same slug the shop, the combo page and the cards already used.
     slug: "brightening-clarifying-skin-care-range",
+    seoTitle: "Bhumi Blend Brightening & Clarifying Skin Care Range",
+    seoDescription:
+      "Bhumi Blend Brightening & Clarifying Skin Care Range includes Vitamin C serum, saffron aloe gel, and sandalwood soap for radiant, even-looking skin.",
     // The live page shows no SKU and no size for this range, so neither is set.
     categories: ["All Products", "Combo"],
     summary: "✨ Reveal your natural radiance. Clearer, brighter skin starts here.",
@@ -1537,6 +1573,9 @@ export const productDetails: ProductDetail[] = [
   {
     // Same slug the shop, the combo page and the cards already used.
     slug: "essential-skin-repair-range",
+    seoTitle: "Bhumi Blend Essential Skin Repair Range | Daily Hydration Kit",
+    seoDescription:
+      "Restore hydration and calm stressed skin with Bhumi Blend Essential Skin Repair Range. Aloe gel, under-eye cream & Gua Sha for daily repair and glow.",
     // The live page shows no SKU and no size for this range, so neither is set.
     categories: ["All Products", "Combo"],
     summary:
@@ -1658,6 +1697,9 @@ export const productDetails: ProductDetail[] = [
   {
     // Same slug the shop, the skin care page and the cards already used.
     slug: "gua-sha-face-tool",
+    seoTitle: "Buy Original Guasha Face Tool - Bhumi Blend",
+    seoDescription:
+      "Buy the Original Gua Sha Face Tool from Bhumi Blend to boost circulation, reduce puffiness, and enhance your skincare routine.",
     sku: "BB-SKC-GFT-6",
     categories: ["Face", "Skin", "Tool"],
     // The live page shows no size and no pitch line under the highlights,
@@ -1766,6 +1808,9 @@ export const productDetails: ProductDetail[] = [
   {
     // Same slug the shop, the body care page and the soap sets already used.
     slug: "luxury-shea-butter-soap",
+    seoTitle: "Luxury Shea Butter Soap - Bhumi Blend",
+    seoDescription:
+      "Indulge in Luxury Shea Butter Soap with Bhumi Blend. This rich, moisturizing soap hydrates and nourishes your skin, leaving it soft, smooth, and glowing.",
     sku: "BB-BBC-SBCB-150",
     categories: ["Body"],
     weight: "150g",
@@ -1920,6 +1965,9 @@ export const productDetails: ProductDetail[] = [
     // page, kit contents and related lists all use this slug now. The product
     // is still called "Nalpamaram Soap" (see products.ts).
     slug: "ayurvedic-clarifying-soap",
+    seoTitle: "Ayurvedic Clarifying Soap for Clear Skin | Bhumi Blend",
+    seoDescription:
+      "Cleanse and purify your skin with Bhumi Blend Ayurvedic Clarifying Soap. Herbal ingredients help remove impurities for clean, balanced skin.",
     sku: "BB-BBC-ACS-150",
     categories: ["Body"],
     weight: "150g",
@@ -2077,6 +2125,9 @@ export const productDetails: ProductDetail[] = [
     // care page, combo contents and related lists all use this slug now. The
     // product is still called "Organic Rosemary Water" (see products.ts).
     slug: "ayurvedic-hair-tonic-for-hair-growth",
+    seoTitle: "Ayurvedic Hair Tonic For Hair Growth - Bhumi Blend",
+    seoDescription:
+      "Bhumi Blend’s Ayurvedic Hair Tonic For Hair Growth strengthens roots, reduces hair fall, and promotes healthy hair growth naturally.",
     sku: "BB-HC-BHT-100",
     categories: ["Hair"],
     weight: "100ml",
@@ -2209,6 +2260,9 @@ export const productDetails: ProductDetail[] = [
   {
     // Same slug the shop, the home page, the skin care page and the cards already used.
     slug: "saffron-face-cream-for-glowing-skin",
+    seoTitle: "Saffron Face Cream For Glowing Skin - Bhumi Blend",
+    seoDescription:
+      "Brighten and nourish your skin with Bhumi Blend’s Saffron Face Cream, enriched with pure saffron and natural ingredients for soft, glowing, hydrated skin.",
     sku: "BB-SKC-RESABG-100",
     categories: ["Face", "Skin"],
     weight: "100g",
@@ -2351,6 +2405,9 @@ export const productDetails: ProductDetail[] = [
     // care page, kit contents and related lists all use this slug now. The product
     // is still called "Organic Under Eye Cream" (see products.ts).
     slug: "revive-under-eye-corrector",
+    seoTitle: "Buy Organic Under Eye Cream - Bhumi Blend",
+    seoDescription:
+      "Buy Organic Under Eye Cream from Bhumi Blend to reduce dark circles, puffiness, and fine lines for brighter, refreshed skin.",
     sku: "BB-SKC-RUEC-100",
     categories: ["All Products", "Face"],
     // The live top section shows 50g; the usage block lists "100g, 50g".
@@ -2514,6 +2571,9 @@ export const productDetails: ProductDetail[] = [
   {
     // Same slug the shop, the hair care page and the cards already used.
     slug: "pure-leaf-aloe-conditioner",
+    seoTitle: "Bhumi Blend Pure Leaf Aloe Conditioner | Nourishing Kerala Aloe Hair Care",
+    seoDescription:
+      "Bhumi Blend Pure Leaf Aloe Conditioner with Aloe Extract, Olive Oil, Lavender & Tulsi deeply nourishes, smooths frizz, and supports scalp balance. Lightweight, sulphate-free, and suitable for all hair types.",
     sku: "BBPLC100ALC",
     categories: ["Hair"],
     weight: "100 ml",
@@ -2666,6 +2726,9 @@ export const productDetails: ProductDetail[] = [
     // hair care page, Premium Combo Box contents and related lists all use this slug
     // now. The product is still called "Root Vitality Ayurvedic Shampoo" (products.ts).
     slug: "best-ayurvedic-shampoo-for-hair-fall",
+    seoTitle: "Best Ayurvedic Shampoo for Hair Fall & Natural Dandruff Shampoo India.",
+    seoDescription:
+      "Bhumi Blend offers the Best Ayurvedic Shampoo For Hair Fall, Best Natural Dandruff Shampoo & Natural Shampoo For Dandruff India.",
     sku: "BB-HC-AS-250",
     categories: ["Hair"],
     // The live top section shows 200ml; the usage block lists "450ml" and the SKU says 250.
@@ -2868,6 +2931,9 @@ export const productDetails: ProductDetail[] = [
     // kit and combo contents and related lists all use this slug now. The product is
     // still called "Sandalwood Soap" (see products.ts).
     slug: "sacred-glow-sandalwood-soap",
+    seoTitle: "Sandalwood Soap for Glowing Skin | Bhumi Blend",
+    seoDescription:
+      "Buy Bhumi Blend Sandalwood Soap for a soothing cleanse. Enriched with natural sandalwood, it nourishes, hydrates, and leaves skin glowing.",
     sku: "BB-BBC-HS-150",
     categories: ["Body"],
     weight: "150g",
@@ -3015,6 +3081,9 @@ export const productDetails: ProductDetail[] = [
   {
     // Same slug the shop, the combo page and the related lists already used.
     slug: "summer-essentials-luxury-kit",
+    seoTitle: "Summer Essentials Luxury Kit - Bhumi Blend Organics",
+    seoDescription:
+      "Keep your skin fresh and hydrated this summer with Bhumi Blend’s Summer Essentials Luxury Kit, crafted to nourish, protect, and refresh your skin.",
     // The live page shows no SKU and no size for this kit, so neither is set.
     categories: ["All Products", "Combo"],
     offer: {
@@ -3120,6 +3189,9 @@ export const productDetails: ProductDetail[] = [
   {
     // Same slug the shop, the home page, the skin care page and the kits already used.
     slug: "natural-face-serum-for-dark-spots-india",
+    seoTitle: "Natural Face Serum For Dark Spots India - Bhumi Blend",
+    seoDescription:
+      "Bhumi Blend Natural Face Serum For Dark Spots India, enriched with Vitamin C to brighten skin and reduce the appearance of dark spots.",
     sku: "BB-SKC-PGVC-30",
     categories: ["Face", "Skin"],
     weight: "30ml",
