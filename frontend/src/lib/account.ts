@@ -53,10 +53,25 @@ export const saveDetails = (
   details: { firstName?: string; lastName?: string; email?: string; currentPassword?: string; newPassword?: string },
 ) => api<{ customer: Customer }>("/account/me", { method: "PATCH", body: details, token }).then((r) => r.customer);
 
+/**
+ * How far an order has got on the delivery tracker (Order Confirmed, Shipped, Delivered): 1, 2 or 3 steps
+ * done. null when there is nothing to track: it was cancelled or refunded, or it is still waiting for its
+ * payment and the shop hasn't sent it (the shop can mark an order Shipped or Delivered before it is paid online).
+ */
+export function deliveryProgress(order: Pick<AccountOrder, "paymentStatus" | "fulfilmentStatus">): 1 | 2 | 3 | null {
+  if (order.paymentStatus === "refunded" || order.fulfilmentStatus === "cancelled") return null;
+  if (order.fulfilmentStatus === "delivered") return 3;
+  if (order.fulfilmentStatus === "shipped") return 2;
+  return order.paymentStatus === "paid" ? 1 : null;
+}
+
 /** What the shopper sees for an order: awaiting payment, processing, shipped, delivered, cancelled or refunded. */
 export function orderStatusLabel(order: Pick<AccountOrder, "paymentStatus" | "fulfilmentStatus">): string {
   if (order.paymentStatus === "refunded") return "Refunded";
-  if (order.paymentStatus === "pending") return order.fulfilmentStatus === "cancelled" ? "Cancelled" : "Awaiting payment";
+  // Shipped and Delivered show whether or not the order was paid online (see deliveryProgress).
+  if (order.paymentStatus === "pending" && order.fulfilmentStatus !== "shipped" && order.fulfilmentStatus !== "delivered") {
+    return order.fulfilmentStatus === "cancelled" ? "Cancelled" : "Awaiting payment";
+  }
   switch (order.fulfilmentStatus) {
     case "shipped":
       return "Shipped";

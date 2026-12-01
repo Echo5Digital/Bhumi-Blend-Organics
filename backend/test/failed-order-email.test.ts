@@ -123,7 +123,7 @@ describe("Settings → Emails (admin): Failed order", () => {
 
   it("is in the list of emails, on, next to the other order emails", async () => {
     const { body } = await ctx.api.get("/api/admin/emails").set(auth).expect(200);
-    expect(body.emails.map((email: { key: string }) => email.key)).toEqual(["new-order", "order-received", "failed-order", "welcome", "reset-password"]);
+    expect(body.emails.map((email: { key: string }) => email.key)).toEqual(["new-order", "order-received", "failed-order", "order-shipped", "order-delivered", "welcome", "reset-password"]);
     expect(body.emails.find((email: { key: string }) => email.key === "failed-order")).toEqual({ key: "failed-order", title: "Failed order", description: expect.any(String), enabled: true, recipients: "" });
   });
 

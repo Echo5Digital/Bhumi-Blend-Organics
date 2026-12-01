@@ -5,17 +5,21 @@ import { HttpError } from "../../lib/httpError.js";
 import { parse } from "../../lib/validation.js";
 import { Setting, getSettings } from "../../models/Setting.js";
 import { DEFAULT_CUSTOMER_HEADING, DEFAULT_CUSTOMER_SUBJECT, loadCustomerOrderEmail, renderCustomerOrderEmail } from "../../services/customerOrderEmail.js";
+import { DEFAULT_DELIVERED_HEADING, DEFAULT_DELIVERED_SUBJECT, loadDeliveredOrderEmail, renderDeliveredOrderEmail } from "../../services/deliveredOrderEmail.js";
 import { DEFAULT_FAILED_HEADING, DEFAULT_FAILED_SUBJECT, loadFailedOrderEmail, renderFailedOrderEmail } from "../../services/failedOrderEmail.js";
+import { DEFAULT_SHIPPED_HEADING, DEFAULT_SHIPPED_SUBJECT, loadShippedOrderEmail, renderShippedOrderEmail } from "../../services/shippedOrderEmail.js";
 import type { Mailer } from "../../services/mailer.js";
 import { DEFAULT_RESET_HEADING, DEFAULT_RESET_SUBJECT, loadResetPasswordEmail, renderResetPasswordEmail } from "../../services/resetPasswordEmail.js";
 import { DEFAULT_HEADING, DEFAULT_SUBJECT, PLACEHOLDERS, loadNewOrderEmail, parseRecipients, renderNewOrderEmail, sampleOrder, type NewOrderEmailSettings, type RenderContext } from "../../services/newOrderEmail.js";
 import { DEFAULT_WELCOME_HEADING, DEFAULT_WELCOME_SUBJECT, WELCOME_PLACEHOLDERS, loadWelcomeEmail, previewHtml, renderWelcomeEmail, sampleCustomer } from "../../services/welcomeEmail.js";
 
-// Settings → Emails in the admin. Five emails, each with the same screen: switch it on or off, its wording,
+// Settings → Emails in the admin. Seven emails, each with the same screen: switch it on or off, its wording,
 // a live preview of it built from made-up data, and a button that sends a test copy.
 //   new-order       goes to the shop owner (the recipients are set here)
 //   order-received  goes to the customer who placed the order
 //   failed-order    goes to the customer when the payment for their order fails
+//   order-shipped   goes to the customer when the admin marks their order Shipped
+//   order-delivered goes to the customer when the admin marks their order Delivered
 //   welcome         goes to a customer when they create an account
 //   reset-password  goes to a customer who chose "Forgot your password?" (always on: it can't be switched off)
 
@@ -85,6 +89,36 @@ export function adminEmailRoutes({ env, mailer }: { env: Env; mailer: Mailer }):
       defaults: { recipients: "", subject: DEFAULT_FAILED_SUBJECT, heading: DEFAULT_FAILED_HEADING },
       load: () => loadFailedOrderEmail(),
       build: (settings: NewOrderEmailSettings, context: RenderContext) => renderFailedOrderEmail(sampleOrder(), settings, context),
+    },
+    "order-shipped": {
+      title: "Order shipped",
+      description: "Sent to the customer when their order is marked Shipped.",
+      intro: "This email goes to the customer, at the address they entered at checkout, when you change their order's status to Shipped. It shows the delivery tracker (Order Confirmed, Shipped, Delivered) with the first two steps ticked, and the address it is going to. It is sent once per order.",
+      recipientLine: "The customer who placed the order (the email address they entered at checkout).",
+      sample: "a sample order",
+      placeholders: PLACEHOLDERS as readonly string[],
+      field: "shippedOrderEmail",
+      recipientsEditable: false,
+      canDisable: true,
+      schema: customer,
+      defaults: { recipients: "", subject: DEFAULT_SHIPPED_SUBJECT, heading: DEFAULT_SHIPPED_HEADING },
+      load: () => loadShippedOrderEmail(),
+      build: (settings: NewOrderEmailSettings, context: RenderContext) => renderShippedOrderEmail(sampleOrder(), settings, context),
+    },
+    "order-delivered": {
+      title: "Order delivered",
+      description: "Sent to the customer when their order is marked Delivered.",
+      intro: "This email goes to the customer, at the address they entered at checkout, when you change their order's status to Delivered. It shows the delivery tracker with every step ticked. It is sent once per order.",
+      recipientLine: "The customer who placed the order (the email address they entered at checkout).",
+      sample: "a sample order",
+      placeholders: PLACEHOLDERS as readonly string[],
+      field: "deliveredOrderEmail",
+      recipientsEditable: false,
+      canDisable: true,
+      schema: customer,
+      defaults: { recipients: "", subject: DEFAULT_DELIVERED_SUBJECT, heading: DEFAULT_DELIVERED_HEADING },
+      load: () => loadDeliveredOrderEmail(),
+      build: (settings: NewOrderEmailSettings, context: RenderContext) => renderDeliveredOrderEmail(sampleOrder(), settings, context),
     },
     welcome: {
       title: "New account",

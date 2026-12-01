@@ -169,7 +169,10 @@ describe("changing an order's status", () => {
     const texts = shipped.body.order.notes.map((n: { text: string }) => n.text);
     expect(texts.some((t: string) => t.includes("Tracking added: India Post · EE123456789IN"))).toBe(true);
     expect(texts.some((t: string) => t.includes("changed from Processing to Shipped"))).toBe(true);
-    expect(shipped.body.order.notes.at(-1).author).toBe("Boss");
+    const statusNote = shipped.body.order.notes.find((n: { text: string }) => n.text.includes("changed from Processing to Shipped"));
+    expect(statusNote.author).toBe("Boss");
+    // the customer's "Order shipped" email then writes its own note on the order
+    expect(shipped.body.order.notes.at(-1)).toMatchObject({ author: "System", text: expect.stringContaining("Order-shipped email") });
 
     const mine = await ctx.api.get(`/api/orders/${order.number}`).set("X-Order-Token", order.token).expect(200);
     expect(mine.body.order).toMatchObject({ status: "shipped", tracking: { trackingNumber: "EE123456789IN" } });
@@ -188,12 +191,13 @@ describe("changing an order's status", () => {
 
   it("refuses changes that don't make sense", async () => {
     const unpaid = await place();
-    for (const status of ["processing", "shipped", "completed", "refunded"]) {
+    // an unpaid order can't be Processing (that means paid) or Refunded (nothing was paid)...
+    for (const status of ["processing", "refunded"]) {
       const response = await patch(unpaid.number, { status });
       expect(response.status, status).toBe(409);
       expect(response.body.error.code).toBe("INVALID_STATUS_CHANGE");
     }
-    // but an unpaid order can be cancelled
+    // ...but it can be cancelled
     expect((await patch(unpaid.number, { status: "cancelled" })).body.order.status).toBe("cancelled");
     // and a cancelled one is final
     expect((await patch(unpaid.number, { status: "processing" })).status).toBe(409);
@@ -315,22 +319,93 @@ describe("bulk actions", () => {
     await pay(b);
     const unpaid = await place();
 
-    const response = await ctx.api.post("/api/admin/orders/bulk").set(auth).send({ numbers: [a.number, b.number, unpaid.number, 999999], status: "completed" }).expect(200);
-    expect(response.body.updated).toBe(2);
+    const cancelled = await place();
+    await patch(cancelled.number, { status: "cancelled" }).expect(200);
+
+    const response = await ctx.api.post("/api/admin/orders/bulk").set(auth).send({ numbers: [a.number, b.number, unpaid.number, cancelled.number, 999999], status: "completed" }).expect(200);
+    // the unpaid one can be Delivered too; the cancelled one is final and the missing one isn't there
+    expect(response.body.updated).toBe(3);
     expect(response.body.skipped).toEqual(
       expect.arrayContaining([
-        { number: unpaid.number, reason: expect.stringContaining("hasn't been paid") },
+        { number: cancelled.number, reason: expect.stringContaining("cancelled order can't be changed") },
         { number: 999999, reason: "Order not found." },
       ]),
     );
     expect((await detail(a.number)).status).toBe("completed");
     expect((await detail(b.number)).status).toBe("completed");
-    expect((await detail(unpaid.number)).status).toBe("pending");
+    expect((await detail(unpaid.number)).status).toBe("completed");
+    expect((await detail(cancelled.number)).status).toBe("cancelled");
+
+    // Processing is for paid orders only: the unpaid one is refused, the paid ones are fine
+    const again = await place();
+    const paidAgain = await place();
+    await pay(paidAgain);
+    const processing = await ctx.api.post("/api/admin/orders/bulk").set(auth).send({ numbers: [again.number, paidAgain.number], status: "processing" }).expect(200);
+    expect(processing.body.updated).toBe(0); // paidAgain is already Processing
+    expect(processing.body.skipped).toEqual([{ number: again.number, reason: expect.stringContaining("hasn't been paid") }]);
   });
 
   it("validates its input and needs a login", async () => {
     expect((await ctx.api.post("/api/admin/orders/bulk").set(auth).send({ numbers: [], status: "completed" })).status).toBe(400);
     expect((await ctx.api.post("/api/admin/orders/bulk").set(auth).send({ numbers: [1], status: "pending" })).status).toBe(400);
     expect((await ctx.api.post("/api/admin/orders/bulk").send({ numbers: [1], status: "completed" })).status).toBe(401);
+  });
+});
+
+// Until Razorpay is connected nothing can be paid online, and the owner may be paid another way, so the admin can
+// mark an order that was never paid online as Shipped or Delivered.
+describe("orders that were never paid online", () => {
+  it("can be marked Shipped and Delivered, and the tabs count them there, not under Pending payment", async () => {
+    const pending = await place();
+    const shipped = await place();
+    const delivered = await place();
+    await patch(shipped.number, { status: "shipped" }).expect(200);
+    await patch(delivered.number, { status: "completed" }).expect(200);
+
+    const all = (await ctx.api.get("/api/admin/orders").set(auth).expect(200)).body;
+    expect(all.counts).toMatchObject({ all: 3, pending: 1, processing: 0, shipped: 1, completed: 1, failed: 0 });
+    const byStatus = async (status: string) => (await ctx.api.get(`/api/admin/orders?status=${status}`).set(auth).expect(200)).body.items.map((o: { number: number }) => o.number);
+    expect(await byStatus("pending")).toEqual([pending.number]);
+    expect(await byStatus("shipped")).toEqual([shipped.number]);
+    expect(await byStatus("completed")).toEqual([delivered.number]);
+    // they still say they are not paid
+    expect(await detail(shipped.number)).toMatchObject({ status: "shipped", paymentStatus: "pending", fulfilmentStatus: "shipped" });
+  });
+
+  it("show the new status to the customer in My Account", async () => {
+    const order = await place();
+    const mine = async () => (await ctx.api.get(`/api/account/orders/${order.number}`).set(await customerHeader(ctx)).expect(200)).body.order;
+    expect(await mine()).toMatchObject({ status: "pending", fulfilmentStatus: "new", paymentStatus: "pending" });
+    await patch(order.number, { status: "shipped" }).expect(200);
+    expect(await mine()).toMatchObject({ status: "shipped", fulfilmentStatus: "shipped", paymentStatus: "pending" });
+    await patch(order.number, { status: "completed" }).expect(200);
+    expect(await mine()).toMatchObject({ status: "completed", fulfilmentStatus: "delivered", paymentStatus: "pending" });
+  });
+
+  it("can't be cancelled by the shopper once they are on their way (the admin still can)", async () => {
+    const order = await place();
+    await patch(order.number, { status: "shipped" }).expect(200);
+    const refused = await ctx.api.post(`/api/orders/${order.number}/cancel`).set("X-Order-Token", order.token);
+    expect(refused.status).toBe(409);
+    expect(refused.body.error.code).toBe("ORDER_NOT_CANCELLABLE");
+    expect((await detail(order.number)).status).toBe("shipped");
+    expect((await patch(order.number, { status: "cancelled" })).body.order.status).toBe("cancelled");
+  });
+
+  it("stay Shipped when the shopper pays for them afterwards, and the payment is recorded", async () => {
+    const order = await place();
+    await patch(order.number, { status: "shipped" }).expect(200);
+    await pay(order);
+    expect(await detail(order.number)).toMatchObject({ status: "shipped", paymentStatus: "paid", fulfilmentStatus: "shipped" });
+  });
+
+  it("can't be refunded (nothing was paid) or set to Processing (that means paid)", async () => {
+    const order = await place();
+    await patch(order.number, { status: "shipped" }).expect(200);
+    for (const status of ["refunded", "processing"]) {
+      const response = await patch(order.number, { status });
+      expect(response.status, status).toBe(409);
+      expect(response.body.error.code).toBe("INVALID_STATUS_CHANGE");
+    }
   });
 });

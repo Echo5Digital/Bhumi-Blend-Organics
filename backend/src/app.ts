@@ -29,7 +29,7 @@ import { reviewRoutes } from "./routes/reviews.js";
 import { razorpayWebhook } from "./routes/webhooks.js";
 import { createCloudinaryStore, type ImageStore } from "./services/images.js";
 import { createMailer, type Mailer } from "./services/mailer.js";
-import { createFailedOrderNotifier, createNewOrderNotifier } from "./services/orderNotifications.js";
+import { createDeliveredOrderNotifier, createFailedOrderNotifier, createNewOrderNotifier, createShippedOrderNotifier } from "./services/orderNotifications.js";
 import { createRazorpayGateway, type PaymentGateway } from "./services/payments.js";
 import { createStorefrontNotifier, type StorefrontNotifier } from "./services/storefront.js";
 import { createResetPasswordNotifier } from "./services/resetPasswordEmail.js";
@@ -77,6 +77,10 @@ export function createApp({
   // The "Failed order" email to the shopper, sent when Razorpay reports that their payment failed.
   const failedOrderEmail = createFailedOrderNotifier({ env, mailer });
 
+  // The "Order shipped" and "Order delivered" emails to the shopper, sent when the admin moves an order to those statuses.
+  const shippedOrderEmail = createShippedOrderNotifier({ env, mailer });
+  const deliveredOrderEmail = createDeliveredOrderNotifier({ env, mailer });
+
   // Razorpay signs the exact bytes it sends, so this one route reads the raw body.
   app.post("/api/webhooks/razorpay", express.raw({ type: "application/json", limit: "1mb" }), razorpayWebhook(payments, notifier, newOrderEmail, failedOrderEmail));
 
@@ -112,7 +116,7 @@ export function createApp({
   admin.use("/products", adminProductRoutes(notifier));
   admin.use("/categories", adminCategoryRoutes(notifier));
   admin.use("/coupons", adminCouponRoutes());
-  admin.use("/orders", adminOrderRoutes(notifier, payments));
+  admin.use("/orders", adminOrderRoutes(notifier, payments, { shipped: shippedOrderEmail, delivered: deliveredOrderEmail }));
   admin.use("/uploads", adminUploadRoutes(images));
   admin.use("/stats", adminStatsRoutes());
   admin.use("/customers", adminCustomerRoutes());

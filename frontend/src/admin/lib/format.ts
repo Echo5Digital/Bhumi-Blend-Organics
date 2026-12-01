@@ -57,7 +57,7 @@ export const ORDER_STATUS_LABELS: Record<string, string> = {
   pending: "Pending payment",
   processing: "Processing",
   shipped: "Shipped",
-  completed: "Completed",
+  completed: "Delivered",
   cancelled: "Cancelled",
   refunded: "Refunded",
   failed: "Failed",

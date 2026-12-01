@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { fetchOrders, orderStatusLabel, startOrderPayment, type AccountOrder } from "@/lib/account";
+import { deliveryProgress, fetchOrders, orderStatusLabel, startOrderPayment, type AccountOrder } from "@/lib/account";
 import { ApiError } from "@/lib/api";
 import { logout, useSession } from "@/lib/auth";
 import { formatAddress, payForOrder, rupees, type PaymentParams } from "@/lib/checkout";
 import type { RazorpaySuccess } from "@/lib/razorpay";
+import { DeliveryTracker } from "./DeliveryTracker";
 import { errorBox, primaryButton, sectionHeading, successBox } from "./ui";
 
 type State =
@@ -116,92 +117,101 @@ export function OrdersView() {
 
       {state.status === "ready" && state.orders.length > 0 && (
         <ul className="mt-5 space-y-3">
-          {state.orders.map((order) => (
-            <li key={order.number}>
-              <details className="group rounded-[3px] border border-[#e5e5e5] open:border-[#d9bd7a]">
-                <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-6 gap-y-1 p-4 marker:hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-gold [&::-webkit-details-marker]:hidden">
-                  <span className="min-w-[80px] font-bold text-black">#{order.number}</span>
-                  <span className="min-w-[130px]">{dateFormat.format(new Date(order.createdAt))}</span>
-                  <span className="min-w-[110px] font-semibold text-brand-gold-dark">{orderStatusLabel(order)}</span>
-                  <span className="ml-auto font-semibold text-black">{rupees.format(order.total)}</span>
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    className="h-5 w-5 fill-none stroke-current transition-transform duration-200 group-open:rotate-180"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M6 9l6 6 6-6" />
-                  </svg>
-                </summary>
+          {state.orders.map((order) => {
+            const progress = deliveryProgress(order);
+            return (
+              <li key={order.number}>
+                <details className="group rounded-[3px] border border-[#e5e5e5] open:border-[#d9bd7a]">
+                  <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-6 gap-y-1 p-4 marker:hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-gold [&::-webkit-details-marker]:hidden">
+                    <span className="min-w-[80px] font-bold text-black">#{order.number}</span>
+                    <span className="min-w-[130px]">{dateFormat.format(new Date(order.createdAt))}</span>
+                    <span className="min-w-[110px] font-semibold text-brand-gold-dark">{orderStatusLabel(order)}</span>
+                    <span className="ml-auto font-semibold text-black">{rupees.format(order.total)}</span>
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      className="h-5 w-5 fill-none stroke-current transition-transform duration-200 group-open:rotate-180"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </summary>
 
-                <div className="space-y-4 border-t border-[#eee] p-4">
-                  <ul className="divide-y divide-[#f1f1f1]">
-                    {order.items.map((item) => (
-                      <li key={item.slug} className="flex justify-between gap-4 py-2">
-                        <span>
-                          {item.name}
-                          {item.size ? <span className="text-[#777]"> · {item.size}</span> : null}
-                          <span className="text-[#777]"> × {item.qty}</span>
-                        </span>
-                        <span className="shrink-0">{rupees.format(item.lineTotal)}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <dl className="space-y-1 text-[14px]">
-                    <div className="flex justify-between gap-4">
-                      <dt>Subtotal</dt>
-                      <dd>{rupees.format(order.subtotal)}</dd>
-                    </div>
-                    {order.discountTotal > 0 && (
-                      <div className="flex justify-between gap-4">
-                        <dt>Coupon{order.coupon ? ` (${order.coupon.code})` : ""}</dt>
-                        <dd>−{rupees.format(order.discountTotal)}</dd>
+                  <div className="space-y-4 border-t border-[#eee] p-4">
+                    {/* Paid orders show how far they have got: Order Confirmed, Shipped, Delivered. */}
+                    {progress && (
+                      <div className="px-1 pt-1 pb-3">
+                        <DeliveryTracker done={progress} />
                       </div>
                     )}
-                    <div className="flex justify-between gap-4">
-                      <dt>Shipping</dt>
-                      <dd>{order.shippingTotal > 0 ? rupees.format(order.shippingTotal) : "Free"}</dd>
-                    </div>
-                    <div className="flex justify-between gap-4 font-bold text-black">
-                      <dt>Total</dt>
-                      <dd>{rupees.format(order.total)}</dd>
-                    </div>
-                  </dl>
+                    <ul className="divide-y divide-[#f1f1f1]">
+                      {order.items.map((item) => (
+                        <li key={item.slug} className="flex justify-between gap-4 py-2">
+                          <span>
+                            {item.name}
+                            {item.size ? <span className="text-[#777]"> · {item.size}</span> : null}
+                            <span className="text-[#777]"> × {item.qty}</span>
+                          </span>
+                          <span className="shrink-0">{rupees.format(item.lineTotal)}</span>
+                        </li>
+                      ))}
+                    </ul>
 
-                  <div className="text-[14px]">
-                    <p className="font-semibold text-black">Shipping address</p>
-                    <p className="mt-1 text-[#555]">
-                      {order.shipping.firstName} {order.shipping.lastName}, {formatAddress(order.shipping)}
-                    </p>
+                    <dl className="space-y-1 text-[14px]">
+                      <div className="flex justify-between gap-4">
+                        <dt>Subtotal</dt>
+                        <dd>{rupees.format(order.subtotal)}</dd>
+                      </div>
+                      {order.discountTotal > 0 && (
+                        <div className="flex justify-between gap-4">
+                          <dt>Coupon{order.coupon ? ` (${order.coupon.code})` : ""}</dt>
+                          <dd>−{rupees.format(order.discountTotal)}</dd>
+                        </div>
+                      )}
+                      <div className="flex justify-between gap-4">
+                        <dt>Shipping</dt>
+                        <dd>{order.shippingTotal > 0 ? rupees.format(order.shippingTotal) : "Free"}</dd>
+                      </div>
+                      <div className="flex justify-between gap-4 font-bold text-black">
+                        <dt>Total</dt>
+                        <dd>{rupees.format(order.total)}</dd>
+                      </div>
+                    </dl>
+
+                    <div className="text-[14px]">
+                      <p className="font-semibold text-black">Shipping address</p>
+                      <p className="mt-1 text-[#555]">
+                        {order.shipping.firstName} {order.shipping.lastName}, {formatAddress(order.shipping)}
+                      </p>
+                    </div>
+
+                    {order.tracking && (
+                      <p className="text-[14px]">
+                        <span className="font-semibold text-black">Tracking:</span> {order.tracking.carrier ? `${order.tracking.carrier} · ` : ""}
+                        {order.tracking.trackingNumber}
+                      </p>
+                    )}
                   </div>
+                </details>
 
-                  {order.tracking && (
-                    <p className="text-[14px]">
-                      <span className="font-semibold text-black">Tracking:</span> {order.tracking.carrier ? `${order.tracking.carrier} · ` : ""}
-                      {order.tracking.trackingNumber}
-                    </p>
-                  )}
-                </div>
-              </details>
-
-              {order.canPay && (
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-[3px] border border-[#eadcb6] bg-[#fbf3e0] px-4 py-3 text-[#6b4a10]">
-                  <p className="text-[14px] leading-5">This order is waiting for its payment.</p>
-                  <button type="button" onClick={() => payNow(order)} disabled={paying !== null} className={`${primaryButton} !h-11 !px-6`}>
-                    {paying === order.number ? "Opening…" : unconfirmed?.number === order.number ? "Confirm payment" : "Pay now"}
-                  </button>
-                </div>
-              )}
-              {notice?.number === order.number && (
-                <p role={notice.tone === "error" ? "alert" : "status"} className={`${notice.tone === "error" ? errorBox : successBox} mt-2`}>
-                  {notice.text}
-                </p>
-              )}
-            </li>
-          ))}
+                {order.canPay && (
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-[3px] border border-[#eadcb6] bg-[#fbf3e0] px-4 py-3 text-[#6b4a10]">
+                    <p className="text-[14px] leading-5">This order is waiting for its payment.</p>
+                    <button type="button" onClick={() => payNow(order)} disabled={paying !== null} className={`${primaryButton} !h-11 !px-6`}>
+                      {paying === order.number ? "Opening…" : unconfirmed?.number === order.number ? "Confirm payment" : "Pay now"}
+                    </button>
+                  </div>
+                )}
+                {notice?.number === order.number && (
+                  <p role={notice.tone === "error" ? "alert" : "status"} className={`${notice.tone === "error" ? errorBox : successBox} mt-2`}>
+                    {notice.text}
+                  </p>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </>

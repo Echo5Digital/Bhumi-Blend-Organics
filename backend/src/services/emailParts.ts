@@ -33,6 +33,8 @@ export type EmailOrder = {
   shippingTotal: number;
   total: number;
   paymentStatus: string;
+  /** The courier and tracking number the admin saved on the order (the "Order shipped" email shows them). */
+  tracking?: { carrier?: string | null; trackingNumber?: string | null } | null;
 };
 
 export type RenderContext = {
@@ -154,6 +156,31 @@ export function cardsBlock(cards: { title: string; body: string }[]) {
   }
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows.join("")}</table>`;
 }
+
+const GREEN = "#1faa59";
+const STEPS = ["Order Confirmed", "Shipped", "Delivered"] as const;
+
+/**
+ * The delivery tracker: Order Confirmed, Shipped, Delivered, joined by a line, with the first `done` of
+ * them ticked in green. The same three steps as the tracker on the My Account order page.
+ */
+export function progressBlock(done: 1 | 2 | 3) {
+  const cells = STEPS.map((name, index) => {
+    const ticked = index < done;
+    const circle = ticked
+      ? `<div style="width:28px;height:28px;line-height:28px;margin:0 auto;border-radius:50%;background:${GREEN};color:#ffffff;font-size:16px;font-weight:700;text-align:center;">&#10003;</div>`
+      : `<div style="width:24px;height:24px;line-height:24px;margin:0 auto;border-radius:50%;border:2px solid #ddd5c2;background:#ffffff;font-size:0;">&nbsp;</div>`;
+    const step = `<td width="1%" align="center" valign="top" style="white-space:nowrap;">${circle}<div style="margin-top:8px;font-size:13px;font-weight:700;color:${ticked ? INK : "#9a8f7c"};white-space:nowrap;">${name}</div></td>`;
+    if (index === STEPS.length - 1) return step;
+    // the line to the next step is green once that step is reached
+    const joined = index + 1 < done;
+    return `${step}<td width="49%" valign="top" style="padding:13px 6px 0;"><div style="height:2px;line-height:2px;font-size:0;background:${joined ? GREEN : "#e6dfcf"};">&nbsp;</div></td>`;
+  }).join("");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${cells}</tr></table>`;
+}
+
+/** The same tracker in a plain-text email: "Order Confirmed [x]  Shipped [x]  Delivered [ ]". */
+export const plainProgress = (done: 1 | 2 | 3) => `Progress: ${STEPS.map((name, index) => `${name} [${index < done ? "x" : " "}]`).join("  ")}`;
 
 /** A quote-style block, e.g. the note the customer left on the order. */
 export const noteBlock = (title: string, text: string) =>

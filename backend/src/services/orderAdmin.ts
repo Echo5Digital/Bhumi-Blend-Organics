@@ -13,7 +13,7 @@ const LABELS: Record<string, string> = {
   failed: "Failed",
   processing: "Processing",
   shipped: "Shipped",
-  completed: "Completed",
+  completed: "Delivered",
   cancelled: "Cancelled",
   refunded: "Refunded",
 };
@@ -51,7 +51,7 @@ export async function changeOrderStatus(order: OrderDocument, target: AdminTarge
   const current = deriveStatus(order);
   if (current === target) return;
 
-  const problem = transitionProblem(current, target);
+  const problem = transitionProblem(current, target, order.paymentStatus === "paid");
   if (problem) throw HttpError.conflict(problem, "INVALID_STATUS_CHANGE");
 
   let refundNote: string | undefined;

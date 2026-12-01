@@ -81,7 +81,7 @@ export function checkoutParams(order: OrderDoc, gateway: PaymentGateway) {
  * the popup (`payment` holds what it needs). Without Razorpay keys the order is still placed, as
  * "pending payment" with `payment: null`: the shopper gets an order number and the admin sees it,
  * but nothing can be paid for yet, so stock and coupons are untouched (they move when it is paid)
- * and the admin can only cancel it, like any other unpaid order.
+ * and the admin can mark it Shipped, Delivered or Cancelled (but not Processing or Refunded, which need a payment).
  */
 export async function placeOrder(input: PlaceOrderInput, gateway: PaymentGateway, customerId: string) {
   if (!input.billingSameAsShipping && !input.billing) {

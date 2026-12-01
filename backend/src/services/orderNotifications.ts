@@ -4,7 +4,9 @@ import { Order } from "../models/Order.js";
 import { getSettings } from "../models/Setting.js";
 import { loadCustomerOrderEmail, renderCustomerOrderEmail } from "./customerOrderEmail.js";
 import type { RenderedEmail } from "./emailParts.js";
+import { loadDeliveredOrderEmail, renderDeliveredOrderEmail } from "./deliveredOrderEmail.js";
 import { loadFailedOrderEmail, renderFailedOrderEmail } from "./failedOrderEmail.js";
+import { loadShippedOrderEmail, renderShippedOrderEmail } from "./shippedOrderEmail.js";
 import type { Mailer } from "./mailer.js";
 import { loadNewOrderEmail, parseRecipients, renderNewOrderEmail, type EmailOrder, type NewOrderEmailSettings, type RenderContext } from "./newOrderEmail.js";
 
@@ -19,6 +21,12 @@ export type FailedOrderNotifier = (order: OrderDoc) => Promise<void>;
 
 /** For tests and apps that don't send mail. */
 export const silentFailedOrderNotifier: FailedOrderNotifier = async () => {};
+
+/** Called when the admin moves an order to Shipped, or to Delivered. Never throws. */
+export type OrderStatusNotifier = (order: OrderDoc) => Promise<void>;
+
+/** For tests and apps that don't send mail. */
+export const silentStatusNotifier: OrderStatusNotifier = async () => {};
 
 /** An order as the email templates want it. */
 export function toEmailOrder(order: OrderDoc): EmailOrder {
@@ -37,6 +45,7 @@ export function toEmailOrder(order: OrderDoc): EmailOrder {
     shippingTotal: order.shippingTotal ?? 0,
     total: order.total,
     paymentStatus: order.paymentStatus ?? "pending",
+    tracking: order.tracking ? { carrier: order.tracking.carrier, trackingNumber: order.tracking.trackingNumber } : undefined,
   };
 }
 
@@ -45,7 +54,7 @@ const addNote = (orderId: unknown, text: string) =>
 
 type Delivery = {
   /** Which "already sent" marker on the order this email uses. */
-  flag: "newOrderEmailSentAt" | "customerEmailSentAt" | "failedEmailSentAt";
+  flag: "newOrderEmailSentAt" | "customerEmailSentAt" | "failedEmailSentAt" | "shippedEmailSentAt" | "deliveredEmailSentAt";
   /** What to call it in the order's notes. */
   name: string;
   settings: NewOrderEmailSettings;
@@ -97,6 +106,41 @@ export function createFailedOrderNotifier({ env, mailer }: { env: Pick<Env, "STO
       }
     } catch (error) {
       console.error(`Failed-order email for #${order.number} failed:`, error instanceof Error ? error.message : error);
+    }
+  };
+}
+
+/**
+ * When the admin moves an order to Shipped: the shopper gets the "Order shipped" email, at the address they gave
+ * at checkout, with the courier and tracking number when the admin entered them. It can be switched off in the
+ * admin, goes out once per order (moving it away and back sends nothing more), and a problem sending it is
+ * written on the order and never reaches the admin's button.
+ */
+export function createShippedOrderNotifier({ env, mailer }: { env: Pick<Env, "STOREFRONT_URL">; mailer: Mailer }): OrderStatusNotifier {
+  return async (order) => {
+    try {
+      const settings = await loadShippedOrderEmail();
+      const { valid } = parseRecipients(order.email);
+      if (settings.enabled && valid.length > 0) {
+        await deliver(order, mailer, { flag: "shippedEmailSentAt", name: "Order-shipped", settings, to: valid, render: async () => renderShippedOrderEmail(toEmailOrder(order), settings, await renderContextFor(env)) });
+      }
+    } catch (error) {
+      console.error(`Order-shipped email for #${order.number} failed:`, error instanceof Error ? error.message : error);
+    }
+  };
+}
+
+/** The same for the "Order delivered" email, sent when the admin moves an order to Delivered. */
+export function createDeliveredOrderNotifier({ env, mailer }: { env: Pick<Env, "STOREFRONT_URL">; mailer: Mailer }): OrderStatusNotifier {
+  return async (order) => {
+    try {
+      const settings = await loadDeliveredOrderEmail();
+      const { valid } = parseRecipients(order.email);
+      if (settings.enabled && valid.length > 0) {
+        await deliver(order, mailer, { flag: "deliveredEmailSentAt", name: "Order-delivered", settings, to: valid, render: async () => renderDeliveredOrderEmail(toEmailOrder(order), settings, await renderContextFor(env)) });
+      }
+    } catch (error) {
+      console.error(`Order-delivered email for #${order.number} failed:`, error instanceof Error ? error.message : error);
     }
   };
 }

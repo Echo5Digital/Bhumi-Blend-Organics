@@ -4,17 +4,24 @@ import { ErrorNotice, Loading, Notice, PageTitle, StatusBadge, useTitle } from "
 import { ApiError, api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { ORDER_STATUS_LABELS, formatDateTime, money } from "../lib/format";
-import type { Address, OrderDetail, OrderStatus, TargetStatus } from "../lib/types";
+import type { Address, OrderDetail, TargetStatus } from "../lib/types";
 import { useApi } from "../lib/useApi";
 
 const TARGETS: TargetStatus[] = ["processing", "shipped", "completed", "cancelled", "refunded"];
 
-/** Which statuses make sense from here (the backend enforces the same rules). */
-function allowed(current: OrderStatus): TargetStatus[] {
-  if (current === "cancelled" || current === "refunded") return [];
-  if (current === "pending" || current === "failed") return ["cancelled"];
-  return TARGETS;
+/**
+ * Which statuses make sense from here (the backend enforces the same rules). Shipped, Delivered and Cancelled
+ * work for any open order, paid online or not: until Razorpay is connected nothing can be, and the owner may be
+ * paid another way. Processing and Refunded only make sense for an order that was paid.
+ */
+function allowed(order: OrderDetail): TargetStatus[] {
+  if (order.status === "cancelled" || order.status === "refunded") return [];
+  const paid = order.paymentStatus === "paid";
+  return TARGETS.filter((target) => paid || (target !== "processing" && target !== "refunded"));
 }
+
+/** How many "Order shipped / delivered" emails this order's notes say were sent. */
+const emailsSent = (order: OrderDetail, kind: "shipped" | "delivered") => order.notes.filter((note) => note.text.startsWith(`Order-${kind} email sent to`)).length;
 
 function AddressBlock({ address, email }: { address: Address; email?: string }) {
   return (
@@ -58,19 +65,17 @@ function OrderView({ number }: { number: string }) {
   useTitle(order ? `Order #${order.number}` : "Order");
 
   const [status, setStatus] = useState<TargetStatus | "">("");
-  const [carrier, setCarrier] = useState<string | null>(null);
-  const [trackingNumber, setTrackingNumber] = useState<string | null>(null);
   const [noteText, setNoteText] = useState("");
   const [noteForCustomer, setNoteForCustomer] = useState(false);
   const [message, setMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function run<T>(action: () => Promise<T>, success: string) {
+  async function run<T>(action: () => Promise<T>, success: string | ((result: T) => string)) {
     setBusy(true);
     setMessage(null);
     try {
-      await action();
-      setMessage({ kind: "success", text: success });
+      const result = await action();
+      setMessage({ kind: "success", text: typeof success === "function" ? success(result) : success });
     } catch (caught) {
       setMessage({ kind: "error", text: caught instanceof ApiError ? caught.message : "Something went wrong." });
     } finally {
@@ -89,9 +94,7 @@ function OrderView({ number }: { number: string }) {
     );
   }
 
-  const options = allowed(order.status);
-  const trackingCarrier = carrier ?? order.tracking?.carrier ?? "";
-  const trackingValue = trackingNumber ?? order.tracking?.trackingNumber ?? "";
+  const options = allowed(order);
 
   const patch = async (body: object) => {
     const result = await api<{ order: OrderDetail }>(`/admin/orders/${order.number}`, { method: "PATCH", token, body });
@@ -102,20 +105,21 @@ function OrderView({ number }: { number: string }) {
   const updateStatus = (event: FormEvent) => {
     event.preventDefault();
     if (!status) return;
-    void run(async () => {
-      await patch({ status });
-      setStatus("");
-    }, `Order status changed to ${ORDER_STATUS_LABELS[status]}.`);
-  };
-
-  const saveTracking = (event: FormEvent) => {
-    event.preventDefault();
-    if (!trackingValue.trim()) return;
-    void run(async () => {
-      await patch({ tracking: { carrier: trackingCarrier.trim() || undefined, trackingNumber: trackingValue.trim() } });
-      setCarrier(null);
-      setTrackingNumber(null);
-    }, "Tracking saved.");
+    const target = status;
+    const before = target === "shipped" || target === "completed" ? emailsSent(order, target === "shipped" ? "shipped" : "delivered") : 0;
+    void run(
+      async () => {
+        const result = await patch({ status: target });
+        setStatus("");
+        return result;
+      },
+      // the customer's email is only mentioned when the order's notes say it really went out just now
+      (result) => {
+        const kind = target === "shipped" ? "shipped" : "delivered";
+        const emailed = (target === "shipped" || target === "completed") && emailsSent(result.order, kind) > before;
+        return `Order status changed to ${ORDER_STATUS_LABELS[target]}.${emailed ? " The customer has been emailed." : ""}`;
+      },
+    );
   };
 
   const addNote = (event: FormEvent) => {
@@ -210,8 +214,14 @@ function OrderView({ number }: { number: string }) {
                       Update
                     </button>
                   </div>
+                  {status === "shipped" && (
+                    <p className="hint">The customer is emailed that the order has shipped, and sees it on their order in My Account. The email goes out once per order (it can be switched off in Settings → Emails).</p>
+                  )}
+                  {status === "completed" && (
+                    <p className="hint">The customer is emailed that the order has been delivered, and sees it on their order in My Account. The email goes out once per order (it can be switched off in Settings → Emails).</p>
+                  )}
                   {options.length === 0 && <p className="hint">A {order.status} order can't be changed any more.</p>}
-                  {options.length > 0 && order.paymentStatus !== "paid" && <p className="hint">Not paid yet, so it can only be cancelled.</p>}
+                  {options.length > 0 && order.paymentStatus !== "paid" && <p className="hint">Not paid online yet. It can be marked Shipped, Delivered or Cancelled.</p>}
                   {(status === "cancelled" || status === "refunded") && order.stockReduced && <p className="hint">The items will go back into stock.</p>}
                   {status === "refunded" &&
                     (order.payment.razorpayPaymentId ? (
@@ -308,31 +318,6 @@ function OrderView({ number }: { number: string }) {
             </div>
           </section>
 
-          <section className="card">
-            <div className="card-head">
-              <h2>Shipping &amp; tracking</h2>
-            </div>
-            <form className="body field-grid" onSubmit={saveTracking}>
-              <div>
-                <label className="label" htmlFor="carrier">
-                  Courier
-                </label>
-                <input id="carrier" type="text" placeholder="e.g. India Post" value={trackingCarrier} onChange={(event) => setCarrier(event.target.value)} />
-              </div>
-              <div>
-                <label className="label" htmlFor="tracking">
-                  Tracking number
-                </label>
-                <input id="tracking" type="text" value={trackingValue} onChange={(event) => setTrackingNumber(event.target.value)} />
-              </div>
-              <div className="full">
-                <button type="submit" className="btn" disabled={busy || !trackingValue.trim()}>
-                  Save tracking
-                </button>
-                {order.tracking?.shippedAt && <span className="hint" style={{ marginLeft: 10 }}>Shipped {formatDateTime(order.tracking.shippedAt)}. The customer sees the tracking number on their order.</span>}
-              </div>
-            </form>
-          </section>
         </div>
 
         <aside>

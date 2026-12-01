@@ -3,16 +3,18 @@ import mongoose from "mongoose";
 import { z } from "zod";
 import { dayString, startOfDay, startOfNextDay } from "../../lib/dates.js";
 import { HttpError } from "../../lib/httpError.js";
-import { ADMIN_TARGET_STATUSES, ORDER_STATUSES, STATUS_FILTERS, deriveStatus } from "../../lib/orderStatus.js";
+import { ADMIN_TARGET_STATUSES, ORDER_STATUSES, STATUS_FILTERS, deriveStatus, type AdminTargetStatus, type OrderStatus } from "../../lib/orderStatus.js";
 import { adminOrder, type OrderDoc } from "../../lib/serialize.js";
 import { escapeRegex, paginationSchema, parse } from "../../lib/validation.js";
 import { Order } from "../../models/Order.js";
 import { addNote, changeOrderStatus } from "../../services/orderAdmin.js";
+import { silentStatusNotifier, type OrderStatusNotifier } from "../../services/orderNotifications.js";
 import type { PaymentGateway } from "../../services/payments.js";
 import type { StorefrontNotifier } from "../../services/storefront.js";
 
 // The admin's Orders screen: status tabs with counts, filters, one order's page,
-// status changes, notes and bulk actions.
+// status changes, notes and bulk actions. Moving an order to Shipped or Delivered also emails the customer
+// (once per order, see services/orderNotifications.ts).
 
 const listQuery = paginationSchema.extend({
   status: z.enum(["all", ...ORDER_STATUSES]).default("all"),
@@ -71,8 +73,27 @@ function row(order: OrderDoc) {
   };
 }
 
-export function adminOrderRoutes(notifier: StorefrontNotifier, gateway: PaymentGateway): Router {
+/** The customer emails that go out when an order moves to Shipped / Delivered. Silent by default (tests, apps without mail). */
+export type OrderStatusEmails = { shipped: OrderStatusNotifier; delivered: OrderStatusNotifier };
+
+export function adminOrderRoutes(
+  notifier: StorefrontNotifier,
+  gateway: PaymentGateway,
+  emails: OrderStatusEmails = { shipped: silentStatusNotifier, delivered: silentStatusNotifier },
+): Router {
   const router = Router();
+
+  /**
+   * Tell the customer, by email, that their order has just moved to Shipped or to Delivered. Does nothing for
+   * any other change, or when the status did not really change. True when an email was attempted (it adds a
+   * note to the order saying how it went).
+   */
+  async function announce(order: Awaited<ReturnType<typeof findByNumber>>, from: OrderStatus, to: AdminTargetStatus | undefined) {
+    if (!to || from === to || (to !== "shipped" && to !== "completed")) return false;
+    const snapshot = order.toObject() as unknown as OrderDoc;
+    await (to === "shipped" ? emails.shipped(snapshot) : emails.delivered(snapshot));
+    return true;
+  }
 
   router.get("/", async (req, res) => {
     const query = parse(listQuery, req.query);
@@ -136,6 +157,7 @@ export function adminOrderRoutes(notifier: StorefrontNotifier, gateway: PaymentG
     const adminName = res.locals.admin.name as string;
 
     let updated = 0;
+    const announcements: Promise<boolean>[] = [];
     const skipped: { number: number; reason: string }[] = numbers
       .filter((number) => !orders.some((order) => order.number === number))
       .map((number) => ({ number, reason: "Order not found." }));
@@ -144,11 +166,13 @@ export function adminOrderRoutes(notifier: StorefrontNotifier, gateway: PaymentG
         const before = deriveStatus(order);
         await changeOrderStatus(order, status, adminName, gateway);
         if (before !== status) updated += 1;
+        announcements.push(announce(order, before, status));
       } catch (error) {
         if (!(error instanceof HttpError)) throw error;
         skipped.push({ number: order.number, reason: error.message });
       }
     }
+    await Promise.all(announcements); // the Shipped / Delivered emails (each one never throws)
     // cancelling or refunding gives stock back, which the shop shows
     if (updated > 0 && (status === "cancelled" || status === "refunded")) notifier.revalidate(["catalog"]);
     res.json({ updated, skipped });
@@ -163,6 +187,7 @@ export function adminOrderRoutes(notifier: StorefrontNotifier, gateway: PaymentG
     const data = parse(updateSchema, req.body);
     const order = await findByNumber(req.params.number);
     const adminName = res.locals.admin.name as string;
+    const statusBefore = deriveStatus(order);
 
     if (data.tracking) {
       order.set("tracking.carrier", data.tracking.carrier);
@@ -174,7 +199,12 @@ export function adminOrderRoutes(notifier: StorefrontNotifier, gateway: PaymentG
     if (order.isModified()) await order.save();
     if (data.status === "cancelled" || data.status === "refunded") notifier.revalidate(["catalog"]);
 
-    res.json({ order: adminOrder(order.toObject() as unknown as OrderDoc) });
+    // Shipped / Delivered: the customer is emailed (tracking saved above goes into the email). Read the order
+    // again afterwards so the answer carries the note saying the email went out.
+    const announced = await announce(order, statusBefore, data.status);
+    const latest = announced ? ((await Order.findOne({ number: order.number })) ?? order) : order;
+
+    res.json({ order: adminOrder(latest.toObject() as unknown as OrderDoc) });
   });
 
   router.post("/:number/notes", async (req, res) => {

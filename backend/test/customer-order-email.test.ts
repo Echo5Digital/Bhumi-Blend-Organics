@@ -107,6 +107,8 @@ describe("Settings → Emails (admin) with several emails", () => {
       { key: "new-order", title: "New order", description: expect.any(String), enabled: true, recipients: "owner-default@example.com" },
       { key: "order-received", title: "Order received", description: expect.any(String), enabled: true, recipients: "" },
       { key: "failed-order", title: "Failed order", description: expect.any(String), enabled: true, recipients: "" },
+      { key: "order-shipped", title: "Order shipped", description: expect.any(String), enabled: true, recipients: "" },
+      { key: "order-delivered", title: "Order delivered", description: expect.any(String), enabled: true, recipients: "" },
       { key: "welcome", title: "New account", description: expect.any(String), enabled: true, recipients: "" },
       { key: "reset-password", title: "Reset password", description: expect.any(String), enabled: true, recipients: "" },
     ]);

@@ -11,7 +11,7 @@ const STAGES: { status: OrderStatus; label: string }[] = [
   { status: "pending", label: "Pending payment" },
   { status: "processing", label: "Processing" },
   { status: "shipped", label: "Shipped" },
-  { status: "completed", label: "Completed" },
+  { status: "completed", label: "Delivered" },
 ];
 const ENDED: { status: OrderStatus; label: string }[] = [
   { status: "cancelled", label: "Cancelled" },

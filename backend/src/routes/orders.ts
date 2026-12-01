@@ -118,6 +118,10 @@ export function orderRoutes({
     if (order.paymentStatus !== "pending") {
       throw HttpError.conflict("This order has already been paid, so it can't be cancelled here.", "ORDER_NOT_CANCELLABLE");
     }
+    // The shop can mark an order Shipped or Delivered before it is paid online: once it is on its way the shopper can't cancel it.
+    if (order.fulfilmentStatus === "shipped" || order.fulfilmentStatus === "delivered") {
+      throw HttpError.conflict("This order has already been sent, so it can't be cancelled here.", "ORDER_NOT_CANCELLABLE");
+    }
     if (order.fulfilmentStatus !== "cancelled") {
       order.fulfilmentStatus = "cancelled";
       await order.save();

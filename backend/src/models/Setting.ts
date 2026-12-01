@@ -52,6 +52,22 @@ const settingSchema = new Schema(
       additionalContent: { type: String, trim: true },
       format: { type: String, enum: ["html", "plain"] },
     },
+    /** Settings → Emails → Order shipped (services/shippedOrderEmail.ts): the email the shopper gets when the order is marked Shipped. No recipients: it goes to them. */
+    shippedOrderEmail: {
+      enabled: { type: Boolean },
+      subject: { type: String, trim: true },
+      heading: { type: String, trim: true },
+      additionalContent: { type: String, trim: true },
+      format: { type: String, enum: ["html", "plain"] },
+    },
+    /** Settings → Emails → Order delivered (services/deliveredOrderEmail.ts): the email the shopper gets when the order is marked Delivered. No recipients: it goes to them. */
+    deliveredOrderEmail: {
+      enabled: { type: Boolean },
+      subject: { type: String, trim: true },
+      heading: { type: String, trim: true },
+      additionalContent: { type: String, trim: true },
+      format: { type: String, enum: ["html", "plain"] },
+    },
     /** Settings → Emails → Reset password (services/resetPasswordEmail.ts): the email with the "choose a new password" link. No recipients, and no `enabled`: it is always on. */
     resetPasswordEmail: {
       subject: { type: String, trim: true },
