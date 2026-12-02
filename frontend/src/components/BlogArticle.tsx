@@ -47,13 +47,20 @@ function Inline({ text }: { text: string }) {
     <>
       {text.split(/(\[\[.+?\]\]|\*\*.+?\*\*|__.+?__|\{\{.+?\}\})/g).map((part, index) => {
         if (part.startsWith("[[")) {
+          // "[[words|/address]]": the words, then where they go. Without an address they stay plain words
+          // rather than a link that goes nowhere.
+          const inner = part.slice(2, -2);
+          const bar = inner.lastIndexOf("|");
+          const words = bar === -1 ? inner : inner.slice(0, bar);
+          const address = bar === -1 ? "" : inner.slice(bar + 1).trim();
+          if (!address) return words;
           return (
             <Link
               key={index}
-              href="#"
+              href={address}
               className="font-semibold text-brand-gold-dark underline decoration-brand-gold/60 underline-offset-[3px] transition-colors duration-300 hover:text-[#8f6414]"
             >
-              {part.slice(2, -2)}
+              {words}
             </Link>
           );
         }

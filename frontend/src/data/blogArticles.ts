@@ -2,9 +2,10 @@
 // here gets its own page, at /<slug> (a folder of that name under src/app/(site)), and its card on
 // /blog links to it.
 //
-// In a paragraph or list item, [[double brackets]] mark a link (their addresses aren't known yet,
-// so they all go to "#" for now) and **double asterisks** mark bold text. __Double underscores__
-// mean bold and underlined (the "Try this:" lead-ins), {{double braces}} italic.
+// In a paragraph or list item, [[words|/address]] marks a link: the words, a bar, then the page it
+// opens on this site (another article "/<slug>", a product "/product/<slug>", "/product-category/face"...).
+// [[words]] with no address is shown as plain words. **Double asterisks** mark bold text.
+// __Double underscores__ mean bold and underlined (the "Try this:" lead-ins), {{double braces}} italic.
 //
 // "cta" ("Discover Your Natural Glow" + the Shop button) and "promises" (the four-promise strip)
 // are the shared ending some articles have; put them last, after the FAQ.
@@ -46,11 +47,11 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     { type: "h2", text: "Why Oily Skin Still Needs a Moisturizer" },
     {
       type: "p",
-      text: "There is a [[common misconception that oily skin]] is already hydrated. In reality, oily skin can be dehydrated at a cellular level while producing excess sebum on the surface. These are two different things.",
+      text: "There is a [[common misconception that oily skin|/5-skincare-myths-you-can-let-go-of]] is already hydrated. In reality, oily skin can be dehydrated at a cellular level while producing excess sebum on the surface. These are two different things.",
     },
     {
       type: "p",
-      text: "When you strip moisture away, whether by skipping moisturizer or using harsh cleansers, your [[skin’s barrier weakens]]. The result? Your sebaceous glands go into overdrive, producing even more oil to protect the skin. A lightweight moisturizer for oily skin restores that balance by delivering hydration where it is needed without adding grease on top.",
+      text: "When you strip moisture away, whether by skipping moisturizer or using harsh cleansers, your [[skin’s barrier weakens|/why-does-your-skin-feel-dry-after-moisturizing]]. The result? Your sebaceous glands go into overdrive, producing even more oil to protect the skin. A lightweight moisturizer for oily skin restores that balance by delivering hydration where it is needed without adding grease on top.",
     },
     {
       type: "quote",
@@ -64,12 +65,12 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     { type: "h2", text: "What to Look for in a Moisturizer for Oily Skin in Humid Weather" },
     {
       type: "p",
-      text: "Not all moisturizers are created equal, and what works in dry winter months will likely feel heavy and pore-clogging in summer. Here are the features that matter most when choosing [[skincare for oily skin in summer]].",
+      text: "Not all moisturizers are created equal, and what works in dry winter months will likely feel heavy and pore-clogging in summer. Here are the features that matter most when choosing [[skincare for oily skin in summer|/how-to-create-a-sustainable-skincare-routine]].",
     },
     { type: "h3", text: "Lightweight, Gel-Based Texture" },
     {
       type: "p",
-      text: "Cream-based moisturizers tend to sit on the skin and trap heat. A [[gel moisturizer for oily skin]] absorbs quickly, leaves no residue, and feels cool on contact. Gel textures are water-based, which means they deliver hydration without the heaviness.",
+      text: "Cream-based moisturizers tend to sit on the skin and trap heat. A [[gel moisturizer for oily skin|/product/buy-pure-aloe-vera-gel]] absorbs quickly, leaves no residue, and feels cool on contact. Gel textures are water-based, which means they deliver hydration without the heaviness.",
     },
     { type: "h3", text: "Non-Comedogenic Formulation" },
     {
@@ -84,7 +85,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     { type: "h3", text: "Natural, Soothing Ingredients" },
     {
       type: "p",
-      text: "Ingredients like aloe vera, hyaluronic acid, and niacinamide are excellent for oily skin. They hydrate, calm irritation, and help regulate oil production without adding unnecessary chemicals. Fragrance-free options are ideal for those with sensitive oily skin, though naturally derived scents like jasmine can offer gentle aromatherapy benefits without irritating the skin.",
+      text: "Ingredients like [[aloe vera, hyaluronic acid, and niacinamide|/is-aloe-vera-gel-really-good-for-your-skin-and-hair]] are excellent for oily skin. They hydrate, calm irritation, and help regulate oil production without adding unnecessary chemicals. Fragrance-free options are ideal for those with sensitive oily skin, though naturally derived scents like jasmine can offer gentle aromatherapy benefits without irritating the skin.",
     },
 
     { type: "h2", text: "Ingredients That Work Best for Oily, Acne-Prone Skin" },
@@ -4497,7 +4498,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "Bhumi Blend, an emerging name in [[Ayurvedic skincare in India]], brings these ancient rituals to modern routines through thoughtfully crafted formulations. Whether it’s glowing skin, a hydrated body, or a healthier scalp, Bhumi Blend blends purity with performance using time-tested botanical ingredients.",
+      text: "Bhumi Blend, an emerging name in [[Ayurvedic skincare in India|/product-category/face]], brings these ancient rituals to modern routines through thoughtfully crafted formulations. Whether it’s glowing skin, a hydrated body, or a healthier scalp, Bhumi Blend blends purity with performance using time-tested botanical ingredients.",
     },
     {
       type: "p",
@@ -4540,7 +4541,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     { type: "h3", text: "Radiance Elixir – Saffron & Aloe Brightening Gel (100g)" },
     {
       type: "p",
-      text: "For those specifically seeking [[saffron face cream for glowing skin]], this brightening gel blends saffron’s radiance-enhancing properties with aloe vera’s calming effects. Daily use can help improve uneven tone and restore a natural, dewy glow.",
+      text: "For those specifically seeking [[saffron face cream for glowing skin|/product/saffron-face-cream-for-glowing-skin]], this brightening gel blends saffron’s radiance-enhancing properties with aloe vera’s calming effects. Daily use can help improve uneven tone and restore a natural, dewy glow.",
     },
     {
       type: "image",
@@ -4598,7 +4599,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     { type: "h3", text: "Root Vitality Ayurvedic Shampoo" },
     {
       type: "p",
-      text: "If you are searching for the [[Best Natural Dandruff Shampoo]], Root Vitality is formulated with herbs known to soothe scalp irritation, reduce flaking, and balance oil production without harsh chemicals. This aligns perfectly with Ayurveda’s belief that scalp imbalances must be corrected gently, not aggressively.",
+      text: "If you are searching for the [[Best Natural Dandruff Shampoo|/product/best-ayurvedic-shampoo-for-hair-fall]], Root Vitality is formulated with herbs known to soothe scalp irritation, reduce flaking, and balance oil production without harsh chemicals. This aligns perfectly with Ayurveda’s belief that scalp imbalances must be corrected gently, not aggressively.",
     },
     {
       type: "p",
@@ -4667,7 +4668,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     { type: "h2", text: "Ayurvedic Face Serums That Truly Work" },
     {
       type: "p",
-      text: "Ayurveda has been around for thousands of years, yet its wisdom feels more relevant than ever especially in skincare. As modern consumers demand cleaner, more transparent products, people are turning back to ancient botanicals that genuinely nourish the skin rather than overload it. At **Bhumi Blend**, we see this shift every day: more individuals choosing plant-powered skin rituals over synthetic quick fixes. Many are exploring [[Natural Skin Care Products]] for everyday use, appreciating formulations that combine effectiveness with gentleness.",
+      text: "Ayurveda has been around for thousands of years, yet its wisdom feels more relevant than ever especially in skincare. As modern consumers demand cleaner, more transparent products, people are turning back to ancient botanicals that genuinely nourish the skin rather than overload it. At **Bhumi Blend**, we see this shift every day: more individuals choosing plant-powered skin rituals over synthetic quick fixes. Many are exploring [[Natural Skin Care Products|/]] for everyday use, appreciating formulations that combine effectiveness with gentleness.",
     },
     {
       type: "p",
@@ -4752,7 +4753,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "Many of these ingredients are also found in top-tier [[Organic Skin Care Products]], which combine the purity of plant-based formulations with clinically backed efficacy. Choosing serums that emphasize clean, organic ingredients ensures the skin gets long-term benefits without synthetic stressors.",
+      text: "Many of these ingredients are also found in top-tier [[Organic Skin Care Products|/product-category/face]], which combine the purity of plant-based formulations with clinically backed efficacy. Choosing serums that emphasize clean, organic ingredients ensures the skin gets long-term benefits without synthetic stressors.",
     },
 
     { type: "h2", text: "Why Bhumi Blend Face Serums Stand Out" },
@@ -4891,7 +4892,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "Fine lines seem to deepen overnight, and that once-effortless glow feels harder to maintain. While synthetic skincare solutions promise quick fixes, [[Ayurvedic skincare in India]] offers a gentler, time-tested approach rooted in nature. Ayurveda’s 5,000-year-old holistic healing system believes in nurturing balance rather than forcing transformation.",
+      text: "Fine lines seem to deepen overnight, and that once-effortless glow feels harder to maintain. While synthetic skincare solutions promise quick fixes, [[Ayurvedic skincare in India|/product-category/face]] offers a gentler, time-tested approach rooted in nature. Ayurveda’s 5,000-year-old holistic healing system believes in nurturing balance rather than forcing transformation.",
     },
     {
       type: "p",
@@ -4936,7 +4937,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "Look for [[natural skincare products]] that blend sandalwood with aloe or rose water, these combinations deliver hydration while controlling excess heat in the skin.",
+      text: "Look for [[natural skincare products|/]] that blend sandalwood with aloe or rose water, these combinations deliver hydration while controlling excess heat in the skin.",
     },
 
     { type: "h2", text: "3. Saffron (Kesar): The Ayurvedic Brightener" },
@@ -5084,7 +5085,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
   "vitamin-c-serum-in-ayurveda-inspired-routines": [
     {
       type: "p",
-      text: "Ayurveda, India’s 5,000-year-old healing system, has always emphasized radiant skin as a reflection of inner harmony. In modern [[Ayurvedic skincare in India]], Vitamin C serum has earned a reputation for brightening dullness, fading pigmentation, and restoring balance; much like Ayurveda’s own holistic glow rituals. But here’s the interesting part: when used thoughtfully, Vitamin C aligns beautifully with Ayurvedic principles.",
+      text: "Ayurveda, India’s 5,000-year-old healing system, has always emphasized radiant skin as a reflection of inner harmony. In modern [[Ayurvedic skincare in India|/product-category/face]], Vitamin C serum has earned a reputation for brightening dullness, fading pigmentation, and restoring balance; much like Ayurveda’s own holistic glow rituals. But here’s the interesting part: when used thoughtfully, Vitamin C aligns beautifully with Ayurvedic principles.",
     },
     {
       type: "p",
@@ -5169,7 +5170,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     { type: "h2", text: "How to Incorporate Bhumi Blend’s Organic Vitamin C Serum" },
     {
       type: "p",
-      text: "Bhumi Blend’s Organic Vitamin C Serum exemplifies how modern skincare can stay rooted in Ayurvedic philosophy. It’s crafted with plant-derived Vitamin C, aloe vera, and botanical extracts designed to nourish and brighten naturally, not aggressively. If you’re looking for a [[natural face serum for dark spots in India]], Bhumi Blend’s formulation offers a gentle yet effective approach rooted in Ayurvedic tradition.",
+      text: "Bhumi Blend’s Organic Vitamin C Serum exemplifies how modern skincare can stay rooted in Ayurvedic philosophy. It’s crafted with plant-derived Vitamin C, aloe vera, and botanical extracts designed to nourish and brighten naturally, not aggressively. If you’re looking for a [[natural face serum for dark spots in India|/product/natural-face-serum-for-dark-spots-india]], Bhumi Blend’s formulation offers a gentle yet effective approach rooted in Ayurvedic tradition.",
     },
     { type: "h3", text: "Suggested Routine:" },
     { type: "p", text: "1. Morning: After cleansing, apply 3–4 drops to the face and neck." },
@@ -5275,13 +5276,13 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     { type: "h2", text: "Why Spa Luxury at Home Is Transforming Self-Care in 2025" },
     {
       type: "p",
-      text: "For many, the idea of a spa visit means time, travel, and expense but in 2025, the concept of a [[luxury spa at home]] has moved mainstream. Bhumi Blend Skincare makes it possible to enjoy a professional at-home spa experience with products rooted in Ayurveda and modern science. From handcrafted soaps to serums and oils, these formulas turn everyday routines into rituals. In today’s fast-paced life, more people are looking for ways to pamper yourself at home and weave wellness into their daily schedules. That’s where Bhumi Blend’s carefully curated line steps in.",
+      text: "For many, the idea of a spa visit means time, travel, and expense but in 2025, the concept of a [[luxury spa at home|/]] has moved mainstream. Bhumi Blend Skincare makes it possible to enjoy a professional at-home spa experience with products rooted in Ayurveda and modern science. From handcrafted soaps to serums and oils, these formulas turn everyday routines into rituals. In today’s fast-paced life, more people are looking for ways to pamper yourself at home and weave wellness into their daily schedules. That’s where Bhumi Blend’s carefully curated line steps in.",
     },
 
     { type: "h2", text: "What Makes Bhumi Blend Skincare Different?" },
     {
       type: "p",
-      text: "Rather than offering one size fits-all cosmetics, Bhumi Blend focuses on [[clean beauty skincare]] that’s gentle, effective, and eco-conscious. Their organic spa products combine botanical extracts, traditional remedies, and modern techniques to deliver results.",
+      text: "Rather than offering one size fits-all cosmetics, Bhumi Blend focuses on [[clean beauty skincare|/product-category/face]] that’s gentle, effective, and eco-conscious. Their organic spa products combine botanical extracts, traditional remedies, and modern techniques to deliver results.",
     },
     {
       type: "p",
@@ -5352,7 +5353,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
       type: "p",
       text: "**2. Anti-Hairfall Shampoo** revitalizes hair and scalp, echoing the effect of a spa head massage.",
     },
-    { type: "p", text: "Together, these steps round out a full [[wellness skincare]] session." },
+    { type: "p", text: "Together, these steps round out a full [[wellness skincare|/contact-us]] session." },
 
     { type: "h2", text: "Comparing a Home Spa Routine to a Traditional Spa Visit" },
     {
@@ -5439,7 +5440,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "Ayurveda, the 5,000-year-old system of holistic healing, is deeply rooted in balancing the body, mind, and spirit. For hair, this means working with natural herbs, oils, and botanical ingredients that not only address surface concerns like dryness or hair fall but also restore the overall health of your scalp and strands. [[Bhumi Blend]], embrace Ayurveda while blending it with modern skincare science.",
+      text: "Ayurveda, the 5,000-year-old system of holistic healing, is deeply rooted in balancing the body, mind, and spirit. For hair, this means working with natural herbs, oils, and botanical ingredients that not only address surface concerns like dryness or hair fall but also restore the overall health of your scalp and strands. [[Bhumi Blend|/]], embrace Ayurveda while blending it with modern skincare science.",
     },
     {
       type: "p",
@@ -5481,7 +5482,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "When searching for the [[best Ayurvedic hair oil]], make sure these ingredients are included in their purest form, free from synthetic fragrances or harsh chemicals.",
+      text: "When searching for the [[best Ayurvedic hair oil|/product/best-ayurvedic-hair-oil]], make sure these ingredients are included in their purest form, free from synthetic fragrances or harsh chemicals.",
     },
 
     { type: "h2", text: "3. Choose Products Free from Harsh Additives" },
@@ -5506,7 +5507,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     { type: "h2", text: "4. Prioritize Scalp Health" },
     {
       type: "p",
-      text: "Healthy hair starts with a healthy scalp. Ayurvedic oils and herbal blends are designed to penetrate deep into the scalp, nourishing follicles at the root level. A regular oiling routine with the [[best Ayurvedic hair oil]] can:",
+      text: "Healthy hair starts with a healthy scalp. Ayurvedic oils and herbal blends are designed to penetrate deep into the scalp, nourishing follicles at the root level. A regular oiling routine with the [[best Ayurvedic hair oil|/product/best-ayurvedic-hair-oil]] can:",
     },
     {
       type: "ul",
@@ -5550,7 +5551,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     { type: "h2", text: "Final Thoughts: Nourish from Root to Tip" },
     {
       type: "p",
-      text: "Switching to Ayurvedic hair care isn’t just about chasing the latest wellness trend; it’s about reconnecting with natural, holistic practices that stand the test of time. Whether you’re struggling with hair fall, dullness, or simply want stronger, shinier hair, the [[best Ayurvedic hair oil]] and herbal shampoos can transform your routine into a self-care ritual.",
+      text: "Switching to Ayurvedic hair care isn’t just about chasing the latest wellness trend; it’s about reconnecting with natural, holistic practices that stand the test of time. Whether you’re struggling with hair fall, dullness, or simply want stronger, shinier hair, the [[best Ayurvedic hair oil|/product/best-ayurvedic-hair-oil]] and herbal shampoos can transform your routine into a self-care ritual.",
     },
     {
       type: "p",
@@ -5565,7 +5566,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
   "where-keralas-timeless-ayurvedic-secrets-meet-modern-skincare-science": [
     {
       type: "p",
-      text: "For centuries, Kerala has been celebrated as the land of Ayurveda, a place where nature’s remedies and holistic healing traditions have been carefully preserved. Today, as modern skincare science continues to evolve, people are rediscovering the value of age-old Ayurvedic practices. The blending of these two worlds is creating a new era in beauty and wellness, one that is deeply rooted in tradition yet enhanced by innovation. At [[Bhumi Blend]], we bring this philosophy to life by offering premium Ayurvedic personal care products that embody purity, authenticity, and effectiveness.",
+      text: "For centuries, Kerala has been celebrated as the land of Ayurveda, a place where nature’s remedies and holistic healing traditions have been carefully preserved. Today, as modern skincare science continues to evolve, people are rediscovering the value of age-old Ayurvedic practices. The blending of these two worlds is creating a new era in beauty and wellness, one that is deeply rooted in tradition yet enhanced by innovation. At [[Bhumi Blend|/]], we bring this philosophy to life by offering premium Ayurvedic personal care products that embody purity, authenticity, and effectiveness.",
     },
 
     { type: "h2", text: "Kerala – The Birthplace of Ayurveda" },
@@ -5575,7 +5576,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "Among these treasures, [[Kerala Ayurvedic hair oil]] has stood the test of time. Known for its ability to strengthen roots, nourish the scalp, and promote healthy hair growth, this traditional remedy has been trusted for generations. Today, it remains one of the most sought-after products for those who want natural solutions over chemical-laden alternatives.",
+      text: "Among these treasures, [[Kerala Ayurvedic hair oil|/product/best-ayurvedic-hair-oil]] has stood the test of time. Known for its ability to strengthen roots, nourish the scalp, and promote healthy hair growth, this traditional remedy has been trusted for generations. Today, it remains one of the most sought-after products for those who want natural solutions over chemical-laden alternatives.",
     },
 
     { type: "h2", text: "Tradition Meets Modern Science" },
@@ -5595,7 +5596,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "Our [[Root Revival Hair Oil]] is a modern take on this timeless formula. Inspired by Kerala’s traditional recipes, it blends potent herbs with cold-pressed organic oils, ensuring maximum nutrient retention. The result is healthier, shinier, and stronger hair naturally.",
+      text: "Our [[Root Revival Hair Oil|/product/best-ayurvedic-hair-oil]] is a modern take on this timeless formula. Inspired by Kerala’s traditional recipes, it blends potent herbs with cold-pressed organic oils, ensuring maximum nutrient retention. The result is healthier, shinier, and stronger hair naturally.",
     },
     { type: "h3", text: "Key Benefits of Ayurvedic Hair Oils" },
     {
@@ -5731,7 +5732,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "Ayurvedic products focus on ingredients that balance Vata dosha (associated with dryness and rough texture). Choose the [[Best Ayurvedic Skin Care Products]] from Bhumi Blend Organics that focus on calming and replenishing.",
+      text: "Ayurvedic products focus on ingredients that balance Vata dosha (associated with dryness and rough texture). Choose the [[Best Ayurvedic Skin Care Products|/product-category/face]] from Bhumi Blend Organics that focus on calming and replenishing.",
     },
     { type: "p", text: "**Spotlight: Bhumi Blend – Ayurveda in a Bottle**" },
     {
@@ -5744,18 +5745,18 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "**Pure** [[Organic Aloe Healing Gel]]** – Freshly Cold-Pressed Aloe Vera**",
+      text: "**Pure** [[Organic Aloe Healing Gel|/product/buy-pure-aloe-vera-gel]]** – Freshly Cold-Pressed Aloe Vera**",
     },
     {
       type: "p",
       text: "A versatile hydrator made with pure aloe vera. Perfect for calming irritated skin, healing dry patches, and providing lightweight moisture after sun or exfoliation.",
     },
-    { type: "p", text: "**Radiance Elixir –** [[Saffron & Aloe Brightening Gel]]" },
+    { type: "p", text: "**Radiance Elixir –** [[Saffron & Aloe Brightening Gel|/product/saffron-face-cream-for-glowing-skin]]" },
     {
       type: "p",
       text: "This serum blends saffron, almond oil, and turmeric for a soothing, radiance-boosting finish. Ideal for dull, dry skin that needs a brightening boost without harsh chemicals.",
     },
-    { type: "p", text: "**Nourish +** [[Almond Butter Hydrating Body Lotion]]" },
+    { type: "p", text: "**Nourish +** [[Almond Butter Hydrating Body Lotion|/product/best-organic-body-lotion-for-dry-skin]]" },
     {
       type: "p",
       text: "Made with nourishing almond butter and essential oils, this lotion softens dry arms and legs without feeling greasy. Especially helpful for winter or air-conditioned environments.",
@@ -5763,7 +5764,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     { type: "p", text: "**Sacred Glow Sandalwood Soap**" },
     {
       type: "p",
-      text: "A gentle, [[Ayurvedic Soap]] with sandalwood and turmeric. It cleanses without stripping and is great for daily use on sensitive or flaky skin.",
+      text: "A gentle, [[Ayurvedic Soap|/product/sacred-glow-sandalwood-soap]] with sandalwood and turmeric. It cleanses without stripping and is great for daily use on sensitive or flaky skin.",
     },
     {
       type: "p",
@@ -5793,7 +5794,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "Skip water-based gels unless layered under an oil or rich moisturizer. Also, look for labels like [[Paraben-Free Skincare India]] to avoid common irritants",
+      text: "Skip water-based gels unless layered under an oil or rich moisturizer. Also, look for labels like [[Paraben-Free Skincare India|/benefits-of-using-paraben-free-skincare-products]] to avoid common irritants",
     },
 
     { type: "h3", text: "Step 4: Exfoliate Less, and Only with Care" },
@@ -5837,7 +5838,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     { type: "p", text: "**Avoid These Common Triggers**" },
     {
       type: "p",
-      text: "Even with the best [[Organic Skin Care Products]], you’ll need to stay clear of these common triggers:",
+      text: "Even with the best [[Organic Skin Care Products|/]], you’ll need to stay clear of these common triggers:",
     },
     {
       type: "ul",
@@ -5870,7 +5871,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "Whether you’re exploring [[Vegan Skincare Products India]], hunting for **Organic Beauty Products Online**, or building your first Ayurvedic routine, brands like Bhumi Blend offer trustworthy, effective solutions.",
+      text: "Whether you’re exploring [[Vegan Skincare Products India|/what-is-vegan-skincare-the-real-benefits-of-using-vegan-skincare-products]], hunting for **Organic Beauty Products Online**, or building your first Ayurvedic routine, brands like Bhumi Blend offer trustworthy, effective solutions.",
     },
     {
       type: "p",
@@ -5901,7 +5902,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "Incorporating [[BhumiBlend]] products into your anti-aging skincare plan adds Ayurvedic-conscious, plant-powered care to address age spots, fine lines, and under-eye puffiness. Combined with thoughtful habits and a gentle mindset, these products can support healthier, more radiant skin over time.",
+      text: "Incorporating [[BhumiBlend|/]] products into your anti-aging skincare plan adds Ayurvedic-conscious, plant-powered care to address age spots, fine lines, and under-eye puffiness. Combined with thoughtful habits and a gentle mindset, these products can support healthier, more radiant skin over time.",
     },
 
     { type: "h2", text: "What Are Age Spots?" },
@@ -5924,7 +5925,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
       type: "ul",
       items: [
         "**Vitamin C Face Serum:** This serum combines a stable form of Vitamin C with sodium hyaluronate, offering antioxidant protection and hydration in one. It helps fade pigmentation, brighten dullness, and protect against future sun damage.",
-        "**Radiance Elixir –** [[Saffron & Aloe Brightening Gel]]**:** Rich in saffron and aloe vera, this antioxidant-packed gel soothes inflammation, supports skin renewal, and promotes a more even and luminous tone.",
+        "**Radiance Elixir –** [[Saffron & Aloe Brightening Gel|/product/saffron-face-cream-for-glowing-skin]]**:** Rich in saffron and aloe vera, this antioxidant-packed gel soothes inflammation, supports skin renewal, and promotes a more even and luminous tone.",
       ],
     },
 
@@ -5948,8 +5949,8 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     {
       type: "ul",
       items: [
-        "[[Anti‑Ageing Cream]]**:** Bhumi Blend’s Ayurvedic anti-aging cream features botanical extracts that smooth fine lines, boost collagen support, and leave skin feeling firmer over time.",
-        "[[Vitamin C Face Serum]]**: Also supports fine-line reduction via its hydrating, collagen-stimulating ingredients, helping skin appear firmer and more supple.**",
+        "[[Anti‑Ageing Cream|/product/ayurvedic-anti-aging-cream]]**:** Bhumi Blend’s Ayurvedic anti-aging cream features botanical extracts that smooth fine lines, boost collagen support, and leave skin feeling firmer over time.",
+        "[[Vitamin C Face Serum|/product/natural-face-serum-for-dark-spots-india]]**: Also supports fine-line reduction via its hydrating, collagen-stimulating ingredients, helping skin appear firmer and more supple.**",
       ],
     },
 
@@ -5978,7 +5979,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "Bhumi blend introduces Organic Revive Under‑Eye Corrector to reduce dark circles, puffiness, and fine lines in the Ayurvedic way.\nThis under-eye cream deeply hydrates and restores elasticity for a refreshed, youthful look. [[Buy Organic Under Eye Cream]].",
+      text: "Bhumi blend introduces Organic Revive Under‑Eye Corrector to reduce dark circles, puffiness, and fine lines in the Ayurvedic way.\nThis under-eye cream deeply hydrates and restores elasticity for a refreshed, youthful look. [[Buy Organic Under Eye Cream|/product/revive-under-eye-corrector]].",
     },
 
     { type: "h2", text: "Holistic Skin Care Tips for Aging Gracefully" },
@@ -6152,7 +6153,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "Whether your goal is to delay grey strands or simply nourish your hair naturally, making informed, intentional choices is the key to lasting results. By using the [[Best Ayurvedic Hair Oil]] for premature greying as part of a holistic care plan, you’re not just caring for your hair; you’re investing in your overall well-being.",
+      text: "Whether your goal is to delay grey strands or simply nourish your hair naturally, making informed, intentional choices is the key to lasting results. By using the [[Best Ayurvedic Hair Oil|/product/best-ayurvedic-hair-oil]] for premature greying as part of a holistic care plan, you’re not just caring for your hair; you’re investing in your overall well-being.",
     },
 
     { type: "h3", text: "Final Thoughts" },
@@ -6250,7 +6251,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     { type: "ol", start: 2, items: ["**Anti-Aging Properties**"] },
     {
       type: "p",
-      text: "Natural antioxidants and vitamins are abundantly found in many vegan ingredients. For instance, plant oils like almond and coconut contain Vitamin E, which fights free radicals, reduces fine lines, and boosts elasticity. Our [[Ayurvedic Anti-Aging Cream India]] blends age-old Ayurvedic herbs with modern science to create a lightweight, nourishing formula that supports graceful aging.",
+      text: "Natural antioxidants and vitamins are abundantly found in many vegan ingredients. For instance, plant oils like almond and coconut contain Vitamin E, which fights free radicals, reduces fine lines, and boosts elasticity. Our [[Ayurvedic Anti-Aging Cream India|/product/ayurvedic-anti-aging-cream]] blends age-old Ayurvedic herbs with modern science to create a lightweight, nourishing formula that supports graceful aging.",
     },
     { type: "ol", start: 3, items: ["**Clearer, Healthier Skin**"] },
     {
