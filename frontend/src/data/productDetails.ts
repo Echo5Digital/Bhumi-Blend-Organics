@@ -959,7 +959,7 @@ export const productDetails: ProductDetail[] = [
     slug: "bhumi-blend-organics-premium-combo-3-soap-set",
     seoTitle: "Bhumi Blend Organics Premium Soap Set of 3 - Bhumi Blend Organics",
     seoDescription:
-      "Shop Bhumi Blend’s Premium Combo 3 Soap Set for naturally nourished, soft, and glowing skin. Enjoy gentle cleansing with luxurious herbal soaps.",
+      "Shop Bhumi Blend’s Premium 3 Soap Combo for gentle cleansing and nourishing care. Enjoy herbal soaps that leave your skin soft, smooth, and refreshed.",
     // The live page shows no SKU and no size for this set, so neither is set.
     categories: ["All Products", "Combo"],
     summary:
