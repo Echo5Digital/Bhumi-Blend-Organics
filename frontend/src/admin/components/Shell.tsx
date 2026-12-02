@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useAuth } from "../lib/auth";
+import { labelTableCells } from "../lib/cardTables";
 import type { MessageList, OrderList, ReturnList, ReviewList } from "../lib/types";
 import { useApi } from "../lib/useApi";
 
@@ -82,6 +83,26 @@ export function Shell() {
   }, [reloadReturns]);
 
   useEffect(() => setOpen(false), [location.pathname]);
+
+  // Phones show the record lists as cards, which need each cell to know its column heading (lib/cardTables.ts).
+  // The lists appear and change after the page is drawn, so this watches the page and labels what is new.
+  useEffect(() => {
+    const root = document.querySelector("main.content") ?? document.body;
+    let frame = 0;
+    const run = () => {
+      frame = 0;
+      labelTableCells(root);
+    };
+    const observer = new MutationObserver(() => {
+      if (!frame) frame = requestAnimationFrame(run);
+    });
+    observer.observe(root, { childList: true, subtree: true });
+    run();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, []);
 
   const items: Item[] = [
     { label: "Dashboard", to: "/", icon: "home", match: (path) => path === "/" },

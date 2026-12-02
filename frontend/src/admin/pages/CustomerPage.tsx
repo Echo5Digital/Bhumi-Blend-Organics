@@ -100,7 +100,7 @@ export function CustomerPage() {
             <h2>Orders</h2>
           </div>
           <div className="table-wrap" style={{ border: 0, boxShadow: "none" }}>
-            <table className="list">
+            <table className="list stack">
               <thead>
                 <tr>
                   <th>Order</th>

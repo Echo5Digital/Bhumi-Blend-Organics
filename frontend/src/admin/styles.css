@@ -2789,3 +2789,153 @@ td.author-cell {
     font-size: 12px;
   }
 }
+
+/* ---- phones: search rows that fit, and record lists as cards ---------------------------------------------------- */
+@media (max-width: 782px) {
+  /* a search box (input + button) and the filters beside it fit the screen instead of pushing the page sideways */
+  .toolbar select,
+  .toolbar input {
+    max-width: 100%;
+  }
+  .toolbar .right {
+    width: 100%;
+    margin-left: 0;
+  }
+  .search-box,
+  .toolbar > .search-box {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+  .search-box input {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+  /* a filter whose longest choice is wider than the screen (Customers: "Guests (checked out without an account)") */
+  .toolbar > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  /* the chart's metric buttons and its Export CSV button wrap instead of running off the edge */
+  .chart-tools {
+    flex-wrap: wrap;
+  }
+
+  /* each row of a list becomes a card: "LABEL  value" lines, the labels filled in by lib/cardTables.ts */
+  table.list.stack,
+  table.list.stack tbody {
+    display: block;
+    width: 100%;
+  }
+  /* the heading row goes, except the "select all" box some lists have */
+  table.list.stack thead {
+    display: block;
+  }
+  table.list.stack thead:not(:has(th.check)) {
+    display: none;
+  }
+  table.list.stack thead tr {
+    display: block;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--accent-wash);
+  }
+  table.list.stack thead th {
+    display: none;
+  }
+  table.list.stack thead th.check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #000;
+    font-size: 13px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  table.list.stack thead th.check::after {
+    content: "Select all";
+    font-weight: 600;
+  }
+  table.list.stack tbody tr {
+    position: relative;
+    display: block;
+    padding: 12px 14px 10px;
+    border-top: 1px solid var(--line);
+  }
+  table.list.stack tbody tr:first-child {
+    border-top: 0;
+  }
+  table.list.stack tbody td {
+    position: relative;
+    display: block;
+    min-width: 0;
+    max-width: none;
+    min-height: 22px;
+    padding: 4px 0 4px 122px;
+    border: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  table.list.stack tbody td::before {
+    content: attr(data-label);
+    position: absolute;
+    top: 6px;
+    left: 0;
+    width: 110px;
+    color: #000;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    /* break between words only (the cell around it may break anywhere) */
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  /* a long heading ("Registered email") may wrap to two lines: keep room for them */
+  table.list.stack tbody td[data-wide] {
+    min-height: 34px;
+  }
+  /* cells with no heading (the tick box, a photo, an icon button) just sit in the card */
+  table.list.stack tbody td[data-label=""],
+  table.list.stack tbody td:has(> img.thumb) {
+    min-height: 0;
+    padding-left: 0;
+  }
+  table.list.stack tbody td[data-label=""]::before,
+  table.list.stack tbody td:has(> img.thumb)::before {
+    display: none;
+  }
+  table.list.stack tbody td.check {
+    min-height: 0;
+    padding: 0 0 2px;
+    line-height: 0;
+  }
+  table.list.stack tbody td.num {
+    text-align: left;
+  }
+  /* the bin button of Customers goes to the corner of its card */
+  table.list.stack tbody td.row-icon {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    width: auto;
+    padding: 0;
+    background: none;
+  }
+  table.list.stack tbody td.row-icon::before {
+    display: none;
+  }
+  /* "No orders found." is one wide cell, with no label */
+  table.list.stack tbody td.empty {
+    padding: 28px 8px;
+    text-align: center;
+  }
+  table.list.stack tbody td.empty::before {
+    display: none;
+  }
+}

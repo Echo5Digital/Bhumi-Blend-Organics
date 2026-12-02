@@ -116,7 +116,7 @@ export function Customers() {
             </button>
           </div>
           <div className={`table-wrap ${loading && data ? "loading-dim" : ""}`} style={{ border: 0, boxShadow: "none" }}>
-            <table className="list">
+            <table className="list stack">
               <thead>
                 <tr>
                   <SortHeader label="Name" field="name" sort={sort} dir={dir} onSort={toggleSort} />

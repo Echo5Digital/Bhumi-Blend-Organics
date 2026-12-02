@@ -51,7 +51,7 @@ function SalesByDate({ range }: { range: Range }) {
                 </h2>
                 <p className="sub">{rangeLabel(range)}</p>
               </div>
-              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <div className="chart-tools" style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <div className="segmented" role="group" aria-label="What to chart">
                   {METRICS.map((item) => (
                     <button key={item.key} type="button" aria-pressed={metric === item.key} onClick={() => setMetric(item.key)}>
@@ -189,7 +189,7 @@ function StockTable({ title, items, empty }: { title: string; items: StockItem[]
         <h2>{title}</h2>
       </div>
       <div className="table-wrap" style={{ border: 0, boxShadow: "none" }}>
-        <table className="list">
+        <table className="list stack">
           <thead>
             <tr>
               <th>Product</th>

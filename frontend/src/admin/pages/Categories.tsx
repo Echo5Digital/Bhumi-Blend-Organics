@@ -111,7 +111,7 @@ export function Categories() {
       <div className="grid-2">
         <div>
           <div className={`table-wrap ${loading && data ? "loading-dim" : ""}`}>
-            <table className="list">
+            <table className="list stack">
               <thead>
                 <tr>
                   <th>Name</th>

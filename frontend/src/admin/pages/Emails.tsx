@@ -65,7 +65,7 @@ export function EmailsList() {
           </p>
           <section className="card flush">
             <div className="table-wrap" style={{ border: 0, boxShadow: "none" }}>
-              <table className="list">
+              <table className="list stack">
                 <thead>
                   <tr>
                     <th>Email</th>

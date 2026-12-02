@@ -183,7 +183,7 @@ export function Returns() {
       </form>
 
       <div className={`table-wrap ${loading && data ? "loading-dim" : ""}`}>
-        <table className="list">
+        <table className="list stack">
           <thead>
             <tr>
               <th className="check">

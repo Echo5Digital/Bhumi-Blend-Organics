@@ -62,7 +62,7 @@ export function Users() {
       <ErrorNotice error={error} />
 
       <div className={`table-wrap ${loading && data ? "loading-dim" : ""}`}>
-        <table className="list">
+        <table className="list stack">
           <thead>
             <tr>
               <th>Name</th>
