@@ -15,6 +15,8 @@ import { Messages } from "./pages/Messages";
 import { OrderPage } from "./pages/OrderPage";
 import { Orders } from "./pages/Orders";
 import { ProductEdit } from "./pages/ProductEdit";
+import { ProductExport } from "./pages/ProductExport";
+import { ProductImport } from "./pages/ProductImport";
 import { Products } from "./pages/Products";
 import { Reports } from "./pages/Reports";
 import { Reviews } from "./pages/Reviews";
@@ -61,6 +63,8 @@ export function App() {
             <Route path="products/new" element={<ProductEdit />} />
             <Route path="products/categories" element={<Categories />} />
             <Route path="products/:id" element={<ProductEdit />} />
+            <Route path="products/import" element={<ProductImport />} />
+            <Route path="products/export" element={<ProductExport />} />
             <Route path="customers" element={<Customers />} />
             <Route path="customers/:id" element={<CustomerPage />} />
             <Route path="coupons" element={<Coupons />} />

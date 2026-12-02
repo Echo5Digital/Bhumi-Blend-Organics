@@ -73,6 +73,13 @@ export function Products() {
         <Link to="/products/new" className="btn">
           Add New
         </Link>
+        {/* The same three buttons as WooCommerce's product list: Import and Export open their own screens. */}
+        <Link to="/products/import" className="btn">
+          Import
+        </Link>
+        <Link to="/products/export" className="btn">
+          Export
+        </Link>
       </PageTitle>
       {message && <Notice kind={message.kind} onDismiss={() => setMessage(null)}>{message.text}</Notice>}
       <ErrorNotice error={error} />

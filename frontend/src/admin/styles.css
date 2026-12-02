@@ -2528,3 +2528,216 @@ td.review-cell {
 td.author-cell {
   min-width: 170px;
 }
+
+/* ---- Products → Import and Export -------------------------------------------- */
+.tool-card {
+  max-width: 880px;
+  /* the pick-several list drops out of the card, so the card must not clip it */
+  overflow: visible;
+}
+.tool-card .card-foot {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.tool-card .body p {
+  margin: 0 0 10px;
+}
+.tool-card .body p.hint {
+  margin: 6px 0 10px;
+}
+.tool-card .form-table th {
+  width: 290px;
+  padding-right: 24px;
+}
+.tool-card .form-table td p.hint {
+  margin: 6px 0 0;
+}
+.card-foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--accent-wash);
+}
+.card-foot.spread {
+  justify-content: space-between;
+}
+/* a tick box with its words beside it (not .tick: that one is the round step circle on the dashboard) */
+.tool-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.tool-check input {
+  flex: none;
+  margin-top: 2px;
+}
+.tool-select {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* the four steps across the top of the importer */
+.import-steps {
+  display: flex;
+  max-width: 880px;
+  margin: 4px 0 22px;
+  padding: 0;
+  list-style: none;
+}
+.import-steps li {
+  position: relative;
+  flex: 1;
+  padding: 0 6px 14px;
+  border-bottom: 4px solid var(--line);
+  text-align: center;
+  font-size: 14px;
+}
+.import-steps li::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.import-steps li.active,
+.import-steps li.done {
+  border-bottom-color: var(--accent);
+}
+.import-steps li.active::after,
+.import-steps li.done::after {
+  background: var(--accent);
+}
+.import-steps li.active {
+  font-weight: 700;
+}
+
+.map-table td {
+  vertical-align: middle;
+}
+.map-table select {
+  width: 100%;
+  max-width: 320px;
+}
+.map-sample {
+  max-width: 420px;
+  margin-top: 2px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.import-progress {
+  display: block;
+  width: 100%;
+  height: 14px;
+  margin: 8px 0 6px;
+  accent-color: var(--accent);
+}
+.import-summary {
+  font-size: 16px;
+  font-weight: 600;
+}
+.import-log {
+  max-height: 420px;
+  overflow: auto;
+}
+
+/* the pick-several box (Export) */
+.multipick {
+  position: relative;
+  max-width: 560px;
+}
+.multipick-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  width: 100%;
+  min-height: 38px;
+  padding: 4px 34px 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: #000;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+}
+.multipick-box:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.multipick-placeholder {
+  color: #000;
+  opacity: 0.6;
+}
+.multipick-chip {
+  padding: 2px 8px;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--accent-tint);
+  font-size: 12px;
+}
+.multipick-caret {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  fill: none;
+  stroke: #000;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.multipick-panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 280px;
+  overflow: auto;
+  padding: 8px 12px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  box-shadow: var(--shadow-hover);
+}
+.multipick-tools {
+  display: flex;
+  gap: 16px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.multipick-panel ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.multipick-panel li label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  cursor: pointer;
+}
+@media (max-width: 782px) {
+  .tool-card .form-table th,
+  .tool-card .form-table td {
+    display: block;
+    width: 100%;
+    padding: 6px 0;
+  }
+  .import-steps li {
+    font-size: 12px;
+  }
+}
