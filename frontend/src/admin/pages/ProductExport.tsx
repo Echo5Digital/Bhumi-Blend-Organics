@@ -25,7 +25,6 @@ export function ProductExport() {
   const [columns, setColumns] = useState<string[]>([]);
   const [status, setStatus] = useState("all");
   const [picked, setPicked] = useState<string[]>([]);
-  const [meta, setMeta] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null);
 
@@ -35,7 +34,6 @@ export function ProductExport() {
     try {
       const query = new URLSearchParams({ status });
       if (picked.length > 0) query.set("category", picked.join(","));
-      if (meta) query.set("details", "1");
       const data = await api<{ items: ExportProduct[]; total: number }>(`/admin/products/export?${query}`, { token });
       if (data.items.length === 0) {
         setMessage({ kind: "error", text: "No products match those choices, so there is nothing to export." });
@@ -44,7 +42,7 @@ export function ProductExport() {
       // Nothing picked means every column.
       const keys = (columns.length > 0 ? columns : EXPORT_COLUMNS.map((column) => column.key)) as FieldKey[];
       const names = new Map((categories.data?.items ?? []).map((item) => [item.slug, item.name]));
-      const { header, rows } = exportTable(data.items, meta ? [...keys, "details"] : keys, names);
+      const { header, rows } = exportTable(data.items, keys, names);
       const filename = `bhumiblend-products-${new Date().toLocaleDateString("en-CA")}.csv`;
       downloadCsv(filename, header, rows);
       setMessage({ kind: "success", text: `${data.total} ${data.total === 1 ? "product" : "products"} exported to ${filename}.` });
@@ -97,17 +95,6 @@ export function ProductExport() {
                 <th>Which product category should be exported?</th>
                 <td>
                   <MultiPick label="Categories to export" placeholder="Export all categories" options={(categories.data?.items ?? []).map((item) => ({ value: item.slug, label: item.name }))} value={picked} onChange={setPicked} />
-                </td>
-              </tr>
-              <tr>
-                <th>
-                  <label htmlFor="export-meta">Export custom meta?</label>
-                </th>
-                <td>
-                  <label className="tool-check">
-                    <input id="export-meta" type="checkbox" checked={meta} onChange={(event) => setMeta(event.target.checked)} /> Yes, export all custom meta
-                  </label>
-                  <p className="hint">Adds a “Page content (JSON)” column with each product’s page content (description, how to use, FAQ, gallery…).</p>
                 </td>
               </tr>
             </tbody>

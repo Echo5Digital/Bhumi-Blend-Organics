@@ -2680,6 +2680,179 @@ td.author-cell {
   font-size: 12px;
   overflow-wrap: anywhere;
 }
+/* the review step: the products found in the file, one row each. Long: it scrolls inside its box, heading row and the
+   product column stay in view while it does. */
+.map-columns {
+  margin-bottom: 16px;
+}
+.import-list {
+  max-height: 640px;
+  overflow: auto;
+}
+.import-list table.list {
+  width: max-content;
+  min-width: 100%;
+}
+.import-list table.list th {
+  white-space: nowrap;
+}
+.import-list table.list td {
+  max-width: 260px;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.import-list table.list td:first-child {
+  max-width: 340px;
+}
+.import-list table.list thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.import-list table.list th:first-child,
+.import-list table.list td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #fff;
+  box-shadow: 1px 0 0 var(--line);
+}
+.import-list table.list thead th:first-child {
+  z-index: 3;
+  background: var(--accent-wash);
+}
+.import-list table.list tbody tr:hover td:first-child {
+  background: var(--accent-wash);
+}
+.import-product {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 190px;
+}
+.import-product .thumb {
+  flex: none;
+}
+@media (max-width: 782px) {
+  /* the product column stays in view while the rest scrolls: narrow enough that the next column peeks out */
+  .import-list table.list td:first-child {
+    max-width: 215px;
+  }
+  .import-product {
+    min-width: 0;
+    gap: 10px;
+  }
+}
+/* the photos step: each product with the photo matched to it, and a search box to match the rest by hand */
+.photo-drop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 4px 0 14px;
+}
+.photo-drop .hint {
+  margin: 0;
+}
+.photo-summary {
+  font-weight: 600;
+}
+.photo-match {
+  margin: 12px 0 14px;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  background: #fff;
+  max-height: 640px;
+  overflow: auto;
+}
+.photo-match > li + li {
+  border-top: 1px solid var(--line);
+}
+.photo-match > li.missing {
+  background: var(--accent-wash);
+}
+.photo-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+}
+.photo-row .thumb {
+  flex: none;
+}
+.photo-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.photo-info .muted {
+  font-size: 12.5px;
+}
+.photo-row .btn {
+  flex: none;
+}
+.photo-picker {
+  padding: 4px 14px 14px;
+  background: var(--accent-wash);
+}
+.photo-picker input[type="search"] {
+  width: 100%;
+  max-width: 420px;
+  margin-bottom: 10px;
+}
+.photo-picker .hint {
+  margin: 8px 0 0;
+}
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+  max-height: 280px;
+  overflow: auto;
+}
+.photo-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px;
+  border: 2px solid var(--card-border);
+  border-radius: 8px;
+  background: #fff;
+  color: #000;
+  font: inherit;
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.photo-choice:hover {
+  border-color: var(--accent);
+}
+.photo-choice[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-wash);
+}
+.photo-choice img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 5px;
+  object-fit: cover;
+}
+.photo-choice span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.foot-actions {
+  display: flex;
+  gap: 10px;
+}
 .import-progress {
   display: block;
   width: 100%;

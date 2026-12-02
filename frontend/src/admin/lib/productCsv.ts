@@ -29,12 +29,17 @@ export type ProductField = {
   label: string;
   /** Other headings that mean the same (lower case, letters and numbers only): WooCommerce's, mostly. */
   aliases: string[];
-  /** Left out of the export's column list: "Images" is for reading a WooCommerce file only, "Page content" has its own tick box. */
+  /**
+   * In the export's column list AND in the import's "Import it as" list. These are the short fields of the Add New product
+   * screen (name, address, prices, SKU, size, stock, photos, published, categories, home page rows): not the page content
+   * (description, usage, FAQ, gallery...), and not ID, Rating or Position, which that screen has no field for. A column of a
+   * file that is none of these is left out of the import.
+   */
   exportable: boolean;
 };
 
 export const PRODUCT_FIELDS: ProductField[] = [
-  { key: "id", label: "ID", aliases: ["id"], exportable: true },
+  { key: "id", label: "ID", aliases: ["id"], exportable: false },
   { key: "name", label: "Name", aliases: ["name", "product name", "title"], exportable: true },
   { key: "slug", label: "Slug", aliases: ["slug", "handle"], exportable: true },
   { key: "sku", label: "SKU", aliases: ["sku"], exportable: true },
@@ -46,16 +51,19 @@ export const PRODUCT_FIELDS: ProductField[] = [
   { key: "isActive", label: "Published", aliases: ["published", "status"], exportable: true },
   { key: "categories", label: "Categories", aliases: ["categories", "category"], exportable: true },
   { key: "collections", label: "Collections", aliases: ["collections"], exportable: true },
-  { key: "image", label: "Photo", aliases: ["photo", "image", "main image"], exportable: true },
+  // WooCommerce's "Images" cell lists several addresses: the first is the main photo, the second the hover photo (photoMatch.ts).
+  { key: "image", label: "Photo", aliases: ["photo", "image", "main image", "images", "photo file", "image file", "file name", "filename"], exportable: true },
   { key: "hoverImage", label: "Hover photo", aliases: ["hover photo", "hover image"], exportable: true },
   { key: "images", label: "Images", aliases: ["images"], exportable: false },
-  { key: "rating", label: "Rating", aliases: ["rating"], exportable: true },
-  { key: "position", label: "Position", aliases: ["position"], exportable: true },
-  { key: "description", label: "Description", aliases: ["description"], exportable: true },
+  { key: "rating", label: "Rating", aliases: ["rating"], exportable: false },
+  { key: "position", label: "Position", aliases: ["position"], exportable: false },
+  { key: "description", label: "Description", aliases: ["description"], exportable: false },
   { key: "details", label: "Page content (JSON)", aliases: ["page content json", "page content"], exportable: false },
 ];
 
 export const EXPORT_COLUMNS = PRODUCT_FIELDS.filter((field) => field.exportable);
+/** The fields a column can be imported as: the same ones the export writes. */
+export const IMPORT_FIELDS = EXPORT_COLUMNS;
 
 const fieldByKey = new Map(PRODUCT_FIELDS.map((field) => [field.key, field]));
 export const fieldLabel = (key: FieldKey) => fieldByKey.get(key)?.label ?? key;
@@ -119,7 +127,7 @@ export function suggestMapping(headings: string[]): (FieldKey | "")[] {
   const taken = new Set<FieldKey>();
   return headings.map((heading) => {
     const wanted = normalise(heading);
-    const field = PRODUCT_FIELDS.find((candidate) => !taken.has(candidate.key) && candidate.aliases.includes(wanted));
+    const field = IMPORT_FIELDS.find((candidate) => !taken.has(candidate.key) && candidate.aliases.includes(wanted));
     if (!field) return "";
     taken.add(field.key);
     return field.key;

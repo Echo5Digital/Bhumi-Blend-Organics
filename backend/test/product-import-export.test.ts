@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   EXPORT_COLUMNS,
+  IMPORT_FIELDS,
   buildImportRows,
   detectDelimiter,
   exportTable,
@@ -49,20 +50,21 @@ describe("matching the columns to product fields", () => {
   it("recognises a WooCommerce export's headings (and ignores the rest)", () => {
     const woo = ["ID", "Type", "SKU", "Name", "Published", "Short description", "Description", "In stock?", "Stock", "Regular price", "Sale price", "Categories", "Images", "Tags"];
     const suggested = suggestMapping(woo);
+    // Only the fields of the Add New screen can be imported: ID and Description are not among them, and Images is the Photo.
     expect(Object.fromEntries(woo.map((heading, index) => [heading, suggested[index]]))).toEqual({
-      ID: "id",
+      ID: "",
       Type: "",
       SKU: "sku",
       Name: "name",
       Published: "isActive",
       "Short description": "",
-      Description: "description",
+      Description: "",
       "In stock?": "inStock",
       Stock: "stockQuantity",
       "Regular price": "regularPrice",
       "Sale price": "price",
       Categories: "categories",
-      Images: "images",
+      Images: "image",
       Tags: "",
     });
   });
@@ -116,10 +118,18 @@ describe("writing the export", () => {
   };
   const names = new Map([["face", "Face"], ["body", "Body"]]);
 
-  it("writes every column by default, headings first, categories by name", () => {
+  it("writes the fields of the Add New product screen by default, headings first, categories by name", () => {
     const { header, rows } = exportTable([product], EXPORT_COLUMNS.map((column) => column.key), names);
-    expect(header).toEqual(["ID", "Name", "Slug", "SKU", "Price", "Regular price", "Pack size", "In stock?", "Stock quantity", "Published", "Categories", "Collections", "Photo", "Hover photo", "Rating", "Position", "Description"]);
-    expect(rows[0]).toEqual(["abc123", "Aloe Gel", "aloe-gel", "ALG-100", 199, 249, "100g", 1, 12, 1, "Face, Body", "best-sellers", "/aloe.jpg", "/aloe-2.jpg", 4.5, 7, "One.\n\nTwo."]);
+    expect(header).toEqual(["Name", "Slug", "SKU", "Price", "Regular price", "Pack size", "In stock?", "Stock quantity", "Published", "Categories", "Collections", "Photo", "Hover photo"]);
+    expect(rows[0]).toEqual(["Aloe Gel", "aloe-gel", "ALG-100", 199, 249, "100g", 1, 12, 1, "Face, Body", "best-sellers", "/aloe.jpg", "/aloe-2.jpg"]);
+  });
+
+  it("leaves out what is not a short field of the Add New screen (ID, rating, position) and the page content (description, usage, FAQ, gallery)", () => {
+    const offered = EXPORT_COLUMNS.map((column) => column.key);
+    for (const left of ["id", "rating", "position", "images", "description", "details"] as const) expect(offered).not.toContain(left);
+    // the import offers the same fields, so a file's ID, rating, position, description and page content columns are left out
+    expect(IMPORT_FIELDS).toBe(EXPORT_COLUMNS);
+    expect(suggestMapping(["ID", "Rating", "Position", "Description", "Page content (JSON)"])).toEqual(["", "", "", "", ""]);
   });
 
   it("writes only the columns asked for, in the usual order", () => {
@@ -137,7 +147,7 @@ describe("writing the export", () => {
   it("writes empty cells for what a product doesn't have, and out of stock as 0", () => {
     const bare: ExportProduct = { id: "x", slug: "bare", name: "Bare", price: 10, image: { url: "/b.jpg" }, categories: [], collections: [], position: 0, inStock: false, isActive: false };
     const { rows } = exportTable([bare], EXPORT_COLUMNS.map((column) => column.key), names);
-    expect(rows[0]).toEqual(["x", "Bare", "bare", "", 10, "", "", 0, "", 0, "", "", "/b.jpg", "", "", 0, ""]);
+    expect(rows[0]).toEqual(["Bare", "bare", "", 10, "", "", 0, "", 0, "", "", "/b.jpg", ""]);
     expect(exportTable([{ ...bare, inStock: true, stockQuantity: 0 }], ["inStock"], names).rows[0]).toEqual([0]); // a count of 0 is out of stock
   });
 
@@ -148,7 +158,7 @@ describe("writing the export", () => {
     const table = parseCsv(text);
     const mapping = suggestMapping(table[0]);
     expect(mapping).toEqual(EXPORT_COLUMNS.map((column) => column.key));
-    expect(buildImportRows(table, mapping)[0].values).toMatchObject({ name: "Aloe Gel", sku: "ALG-100", price: "199", regularPrice: "249", categories: "Face, Body", description: "One.\n\nTwo." });
+    expect(buildImportRows(table, mapping)[0].values).toMatchObject({ name: "Aloe Gel", sku: "ALG-100", price: "199", regularPrice: "249", categories: "Face, Body" });
   });
 });
 
