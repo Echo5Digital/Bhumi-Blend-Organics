@@ -135,7 +135,7 @@ export function WhyChoose() {
           className="object-cover object-center md:hidden"
         />
         <Image
-          src={encodeURI("/bhumiblend haicare.jpeg")}
+          src={encodeURI("/natural ayurvedic oil.jpeg")}
           alt="Organic hair oil India: ribbons of golden oil flowing over cream silk, with white flowers and a marble podium"
           fill
           sizes="100vw"
@@ -215,7 +215,7 @@ export function WhyChoose() {
             <div className="why-image h-full w-full">
               <div className="why-float why-fade-bottom relative h-full w-full">
                 <Image
-                  src={encodeURI("/Hands Presenting Premium Ayurvedic Hair Oil (1).png")}
+                  src={encodeURI("/bhumiblend haircare.png")}
                   alt="Kerala Ayurvedic hair oil: hands presenting a bottle of Bhumi Blend Organic Root Revival Hair Oil"
                   fill
                   sizes="(min-width: 768px) 480px, 74vw"
