@@ -75,12 +75,23 @@ export function publicCustomer(customer: CustomerDoc) {
     firstName: customer.firstName,
     lastName: customer.lastName,
     displayName: `${customer.firstName} ${customer.lastName}`.trim(),
-    addresses: {
-      shipping: customer.addresses?.shipping ?? undefined,
-      billing: customer.addresses?.billing ?? undefined,
-    },
+    addressBook: (customer.addressBook ?? []).map((address) => ({
+      id: String(address._id),
+      firstName: address.firstName,
+      lastName: address.lastName,
+      country: address.country,
+      line1: address.line1,
+      line2: address.line2 ?? undefined,
+      city: address.city,
+      state: address.state,
+      pin: address.pin,
+      phone: address.phone,
+    })),
   };
 }
+
+/** How the shop says a customer pays (Razorpay offers all of these); also printed on the invoice. */
+export const PAYMENT_METHOD_LABEL = "Credit Card/Debit Card/UPI/NetBanking";
 
 /** An order as the shopper (holding the order's token) or the admin sees it. */
 export function publicOrder(order: OrderDoc) {
@@ -113,7 +124,7 @@ export function publicOrder(order: OrderDoc) {
     status: deriveStatus(order),
     // only the notes the team wrote for the customer to see
     customerNotes: (order.notes ?? []).filter((note) => note.customerNote).map((note) => ({ text: note.text, createdAt: note.createdAt })),
-    paymentMethod: "Credit Card/Debit Card/UPI/NetBanking",
+    paymentMethod: PAYMENT_METHOD_LABEL,
     paidAt: order.payment?.paidAt ?? undefined,
     // not paid yet, still open, and a Razorpay payment exists for it: "Pay now" can be offered (My Account)
     canPay: order.paymentStatus === "pending" && order.fulfilmentStatus !== "cancelled" && Boolean(order.payment?.razorpayOrderId),

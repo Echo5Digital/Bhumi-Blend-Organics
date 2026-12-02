@@ -144,7 +144,7 @@ describe("general", () => {
   // says it "couldn't reach the store" — which tests that skip preflight never notice.
   it.each(["GET", "POST", "PUT", "PATCH", "DELETE"])("lets the storefront's browser use %s", async (method) => {
     const response = await ctx.api
-      .options("/api/account/addresses/shipping")
+      .options("/api/account/addresses/5f0c0c0c0c0c0c0c0c0c0c0c")
       .set("Origin", "http://localhost:3000")
       .set("Access-Control-Request-Method", method)
       .set("Access-Control-Request-Headers", "content-type,authorization,x-order-token");

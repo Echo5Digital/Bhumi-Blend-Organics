@@ -59,6 +59,18 @@ export async function api<T>(path: string, { method = "GET", body, token }: Opti
   return parse<T>(await send(path, init, token));
 }
 
+/** A file the backend only gives to a logged-in admin (e.g. a receipt on a return request): fetched with the login, then opened in a new tab. */
+export async function openProtectedFile(path: string, token: string | null) {
+  const response = await send(path, {}, token);
+  if (!response.ok) {
+    const data = (await response.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null;
+    throw new ApiError(response.status, data?.error?.code ?? "UNKNOWN_ERROR", data?.error?.message ?? "Something went wrong.");
+  }
+  const url = URL.createObjectURL(await response.blob());
+  window.open(url, "_blank", "noopener");
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
 export type UploadedMedia = { url: string; publicId: string; kind: "image" | "video"; width?: number; height?: number; /** A video's still frame. */ poster?: string };
 
 /** Upload a photo or video (admin only); the backend stores it on Cloudinary and returns its address. */

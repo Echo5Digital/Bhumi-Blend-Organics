@@ -19,6 +19,7 @@ import { ProductExport } from "./pages/ProductExport";
 import { ProductImport } from "./pages/ProductImport";
 import { Products } from "./pages/Products";
 import { Reports } from "./pages/Reports";
+import { Returns } from "./pages/Returns";
 import { Reviews } from "./pages/Reviews";
 import { Settings } from "./pages/Settings";
 import { UserEdit } from "./pages/UserEdit";
@@ -62,9 +63,9 @@ export function App() {
             <Route path="products" element={<Products />} />
             <Route path="products/new" element={<ProductEdit />} />
             <Route path="products/categories" element={<Categories />} />
-            <Route path="products/:id" element={<ProductEdit />} />
             <Route path="products/import" element={<ProductImport />} />
             <Route path="products/export" element={<ProductExport />} />
+            <Route path="products/:id" element={<ProductEdit />} />
             <Route path="customers" element={<Customers />} />
             <Route path="customers/:id" element={<CustomerPage />} />
             <Route path="coupons" element={<Coupons />} />
@@ -79,6 +80,7 @@ export function App() {
             <Route path="users" element={<Users />} />
             <Route path="users/new" element={<UserEdit />} />
             <Route path="users/:id" element={<UserEdit />} />
+            <Route path="returns" element={<Returns />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

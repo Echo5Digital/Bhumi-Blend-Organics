@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useAuth } from "../lib/auth";
-import type { MessageList, OrderList, ReviewList } from "../lib/types";
+import type { MessageList, OrderList, ReturnList, ReviewList } from "../lib/types";
 import { useApi } from "../lib/useApi";
 
 const icons = {
@@ -16,6 +16,8 @@ const icons = {
   reviews: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z",
   messages: "M3.5 6h17v12h-17V6zM3.8 6.8L12 13l8.2-6.2",
   users: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6",
+  returns: "M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11",
+  bell: "M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0",
 };
 
 function Icon({ name }: { name: keyof typeof icons }) {
@@ -58,6 +60,27 @@ export function Shell() {
     return () => window.removeEventListener("admin:messages-changed", reloadMessages);
   }, [reloadMessages]);
 
+  // And for Returns: how many return requests nobody has looked at yet (from the "Return" button on delivered orders).
+  // They show as a red bell in the top bar and as a number beside Returns in the menu, and go away once the Returns
+  // screen has shown them. The screen announces what it did; the count is also fetched again every half minute
+  // and when the tab is clicked back into, so a request that comes in while this is open shows up without a reload.
+  const newReturns = useApi<ReturnList>("/admin/returns?status=new&limit=1");
+  const returnsUnseen = newReturns.data?.counts.unseen ?? 0;
+  const reloadReturns = newReturns.reload;
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible") reloadReturns();
+    };
+    const timer = window.setInterval(refresh, 30_000);
+    window.addEventListener("admin:returns-changed", reloadReturns);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("admin:returns-changed", reloadReturns);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [reloadReturns]);
+
   useEffect(() => setOpen(false), [location.pathname]);
 
   const items: Item[] = [
@@ -91,8 +114,10 @@ export function Shell() {
     { label: "Reviews", to: "/reviews", icon: "reviews", match: (path) => path.startsWith("/reviews"), badge: reviewsWaiting },
     // ...the messages sent through the blog's "Leave a Reply" form...
     { label: "Messages", to: "/messages", icon: "messages", match: (path) => path.startsWith("/messages"), badge: messagesNew },
-    // ...and, last, the people who can log in to this admin.
+    // ...the people who can log in to this admin...
     { label: "Users", to: "/users", icon: "users", match: (path) => path.startsWith("/users") },
+    // ...and, last, the return requests shoppers sent from My Account → Orders.
+    { label: "Returns", to: "/returns", icon: "returns", match: (path) => path.startsWith("/returns"), badge: returnsUnseen },
   ];
 
   return (
@@ -111,6 +136,17 @@ export function Shell() {
           </span>
         </Link>
         <span className="spacer" />
+        {/* The red bell: only there while a return request is waiting to be looked at; it opens the Returns screen. */}
+        {returnsUnseen > 0 && (
+          <Link className="bell" to="/returns" aria-label={`${returnsUnseen} new return ${returnsUnseen === 1 ? "request" : "requests"}`} title={`${returnsUnseen} new return ${returnsUnseen === 1 ? "request" : "requests"}`}>
+            <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d={icons.bell} />
+            </svg>
+            <span className="bell-count" aria-hidden="true">
+              {returnsUnseen > 99 ? "99+" : returnsUnseen}
+            </span>
+          </Link>
+        )}
         <a className="view-site" href="/" target="_blank" rel="noreferrer">
           View store
         </a>

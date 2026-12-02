@@ -1,4 +1,4 @@
-import { api } from "@/lib/api";
+import { API_URL, ApiError, api } from "@/lib/api";
 import type { Customer } from "@/lib/auth";
 import type { Address, PaymentParams, StoredAddress } from "@/lib/checkout";
 
@@ -45,8 +45,66 @@ export const fetchOrders = (token: string) =>
 export const startOrderPayment = (token: string, number: number) =>
   api<{ accessToken: string; payment: PaymentParams }>(`/account/orders/${number}/pay`, { method: "POST", token });
 
-export const saveAddress =(token: string, kind: "shipping" | "billing", address: Address) =>
-  api<{ customer: Customer }>(`/account/addresses/${kind}`, { method: "PUT", body: address, token }).then((r) => r.customer);
+/** An invoice is offered once the shop has marked the order Delivered (and not when its money went back). The backend checks the same. */
+export const canDownloadInvoice = (order: Pick<AccountOrder, "paymentStatus" | "fulfilmentStatus">) =>
+  order.fulfilmentStatus === "delivered" && order.paymentStatus !== "refunded";
+
+/** A return can be asked for once the shop has marked the order Delivered (and not when its money went back). The backend checks the same. */
+export const canRequestReturn = canDownloadInvoice;
+
+/** A receipt or invoice for a return request: a PDF or a JPG, PNG or WebP photo, 8 MB at most (the backend checks again). */
+export const RETURN_FILE_TYPES = ".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp";
+export const MAX_RETURN_FILE = 8 * 1024 * 1024;
+
+/** "Return" on a delivered order: sends the popup form (and the receipt, if one was chosen) to the shop. */
+export function sendReturnRequest(
+  token: string,
+  number: number,
+  request: { name: string; email: string; orderReference: string; message: string; file?: File | null },
+) {
+  const form = new FormData();
+  form.append("name", request.name);
+  form.append("email", request.email);
+  form.append("orderReference", request.orderReference);
+  form.append("message", request.message);
+  if (request.file) form.append("file", request.file);
+  return api<{ status: string }>(`/account/orders/${number}/return`, { method: "POST", body: form, token });
+}
+
+/**
+ * "Download invoice": fetches the order's PDF (the login token goes in a header, so it can't be a plain
+ * link) and hands it to the browser as a file called Invoice-<number>.pdf.
+ */
+export async function downloadInvoice(token: string, number: number): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/api/account/orders/${number}/invoice`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+  } catch {
+    throw new ApiError(0, "NETWORK_ERROR", "We couldn't reach the store just now. Please check your connection and try again.");
+  }
+  if (!response.ok) {
+    const data = (await response.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null;
+    throw new ApiError(response.status, data?.error?.code ?? "UNKNOWN_ERROR", data?.error?.message ?? "We couldn't prepare your invoice. Please try again.");
+  }
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `Invoice-${number}.pdf`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
+}
+
+// My Account → Address: the saved addresses, a plain list. Each call answers with the whole customer (its new list).
+export const addAddress = (token: string, address: Address) =>
+  api<{ customer: Customer }>("/account/addresses", { method: "POST", body: address, token }).then((r) => r.customer);
+
+export const updateAddress = (token: string, id: string, address: Address) =>
+  api<{ customer: Customer }>(`/account/addresses/${id}`, { method: "PUT", body: address, token }).then((r) => r.customer);
+
+export const deleteAddress = (token: string, id: string) =>
+  api<{ customer: Customer }>(`/account/addresses/${id}`, { method: "DELETE", token }).then((r) => r.customer);
 
 export const saveDetails = (
   token: string,

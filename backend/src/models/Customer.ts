@@ -1,5 +1,5 @@
 import { Schema, model, type InferSchemaType } from "mongoose";
-import { addressSchema } from "./schemas.js";
+import { savedAddressSchema } from "./schemas.js";
 
 // A shopper with an account. An account is needed to place an order.
 const customerSchema = new Schema(
@@ -8,11 +8,12 @@ const customerSchema = new Schema(
     firstName: { type: String, required: true, trim: true },
     lastName: { type: String, required: true, trim: true },
     passwordHash: { type: String, required: true, select: false },
-    /** The address book: one default shipping and one billing address. */
-    addresses: {
-      shipping: { type: addressSchema },
-      billing: { type: addressSchema },
-    },
+    /**
+     * The shopper's saved addresses (My Account → Address), in the order they were added; no types, just addresses.
+     * Customers from before this list had one `addresses.shipping` and one `addresses.billing`: services/addressBook.ts
+     * copies those in when the server starts. The old fields are left in the database, untouched, and no longer read.
+     */
+    addressBook: { type: [savedAddressSchema], default: [] },
     isActive: { type: Boolean, default: true },
     /** When they proved they own the email (by entering the code we mailed). */
     emailVerifiedAt: { type: Date },

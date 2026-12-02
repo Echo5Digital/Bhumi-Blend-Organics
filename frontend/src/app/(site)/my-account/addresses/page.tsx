@@ -6,11 +6,11 @@ export default function AddressesPage() {
     <>
       <PageSchema
         path="/my-account/addresses"
-        name="Addresses"
+        name="Address"
         description="Your saved addresses for Bhumi Blend Organics orders."
         crumbs={[
           { name: "My account", path: "/my-account" },
-          { name: "Addresses", path: "/my-account/addresses" },
+          { name: "Address", path: "/my-account/addresses" },
         ]}
       />
       <AddressesView />

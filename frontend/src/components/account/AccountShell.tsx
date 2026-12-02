@@ -15,7 +15,7 @@ const sections: { label: string; href: string; /** Shown on phones only (below 7
   // The saved hearts. The phone navbar has no heart icon, so this is where phones reach them;
   // from 768px the navbar's own heart is there, so the menu doesn't repeat it.
   { label: "Wishlist", href: "/wishlist", phoneOnly: true },
-  { label: "Addresses", href: "/my-account/addresses" },
+  { label: "Address", href: "/my-account/addresses" },
   { label: "Account Details", href: "/my-account/account-details" },
 ];
 

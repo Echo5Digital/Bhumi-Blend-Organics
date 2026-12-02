@@ -2,6 +2,7 @@ import dotenv from "dotenv";
 import { createApp } from "./app.js";
 import { connectDb, disconnectDb } from "./config/db.js";
 import { loadEnv } from "./config/env.js";
+import { adoptLegacyAddresses } from "./services/addressBook.js";
 import { createRazorpayGateway, describePayments } from "./services/payments.js";
 
 dotenv.config({ quiet: true });
@@ -10,6 +11,15 @@ async function main() {
   const env = loadEnv();
   await connectDb(env.MONGODB_URI);
   console.log("Connected to MongoDB.");
+
+  // Customers who saved a shipping / billing address before the address list existed: copy those into the list.
+  // Never stops the server from starting; see services/addressBook.ts.
+  try {
+    const moved = await adoptLegacyAddresses();
+    if (moved > 0) console.log(`Copied the saved addresses of ${moved} customer${moved === 1 ? "" : "s"} into their address list.`);
+  } catch (error) {
+    console.error("Could not copy the old saved addresses:", error instanceof Error ? error.message : error);
+  }
 
   const payments = createRazorpayGateway(env);
   const app = createApp({ env, payments });

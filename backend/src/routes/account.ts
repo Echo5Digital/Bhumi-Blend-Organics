@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
-import { Router } from "express";
+import { Router, type RequestHandler } from "express";
+import multer from "multer";
 import { z } from "zod";
 import type { Env } from "../config/env.js";
 import { HttpError } from "../lib/httpError.js";
@@ -9,8 +10,14 @@ import { requireCustomer, signCustomerToken } from "../middleware/auth.js";
 import { createLimiter } from "../middleware/rateLimit.js";
 import { Customer } from "../models/Customer.js";
 import { Order } from "../models/Order.js";
+import { ReturnRequest } from "../models/ReturnRequest.js";
+import { getSettings } from "../models/Setting.js";
+import { canDownloadInvoice, invoiceModel, renderInvoice } from "../services/invoice.js";
+import { MAX_ADDRESSES } from "../services/addressBook.js";
 import type { Mailer } from "../services/mailer.js";
+import { toEmailOrder } from "../services/orderNotifications.js";
 import { checkoutParams, hashToken, newAccessToken } from "../services/orders.js";
+import { MAX_RETURN_FILE, canRequestReturn, cleanFilename, returnBody, sniffFile } from "../services/returnRequests.js";
 import type { PaymentGateway } from "../services/payments.js";
 import { finishPasswordReset, startPasswordReset } from "../services/passwordReset.js";
 import { OTP_LENGTH, resendCode, startRegistration, verifyCode } from "../services/registration.js";
@@ -59,7 +66,23 @@ const updateSchema = z
   .partial()
   .refine((data) => Object.keys(data).length > 0, "Send at least one field to change.");
 
-const kindSchema = z.enum(["shipping", "billing"]);
+// The receipt on a return request is held in memory (8 MB at most) and saved with the request.
+const receiptUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_RETURN_FILE, files: 1 } });
+const takeReceipt: RequestHandler = (req, res, next) =>
+  receiptUpload.single("file")(req, res, (error: unknown) => {
+    if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
+      const message = `That file is too large (${MAX_RETURN_FILE / 1024 / 1024} MB at most).`;
+      return next(new HttpError(413, "FILE_TOO_LARGE", message, [{ path: "file", message }]));
+    }
+    next(error);
+  });
+
+/** Where an address (by the id the page was given) sits in the shopper's list; 404 if they have no such address. */
+function addressIndex(customer: { addressBook: { _id: unknown }[] }, id: string) {
+  const index = customer.addressBook.findIndex((address) => String(address._id) === id);
+  if (index === -1) throw HttpError.notFound("That address was not found.", "ADDRESS_NOT_FOUND");
+  return index;
+}
 
 // A real-looking hash to compare against when the email is unknown, so "no such
 // account" and "wrong password" take the same time and can't be told apart.
@@ -219,11 +242,31 @@ export function accountRoutes({
     res.json(view(customer));
   });
 
-  router.put("/addresses/:kind", needLogin, async (req, res) => {
-    const kind = parse(kindSchema, req.params.kind);
+  // My Account → Address: the shopper's saved addresses, a plain list (no shipping / billing types). Every call
+  // answers with the whole customer, so the page can swap in the new list.
+  router.post("/addresses", needLogin, async (req, res) => {
     const address = parse(addressSchema, req.body);
     const customer = await load(res.locals.customerId);
-    customer.set(`addresses.${kind}`, address);
+    if (customer.addressBook.length >= MAX_ADDRESSES) {
+      throw HttpError.badRequest(`You can save up to ${MAX_ADDRESSES} addresses. Delete one to add another.`, undefined, "TOO_MANY_ADDRESSES");
+    }
+    customer.addressBook.push(address);
+    await customer.save();
+    res.status(201).json(view(customer));
+  });
+
+  router.put("/addresses/:id", needLogin, async (req, res) => {
+    const address = parse(addressSchema, req.body);
+    const customer = await load(res.locals.customerId);
+    // The whole address is replaced, keeping its id: an "apartment" line that was emptied must really go.
+    customer.addressBook[addressIndex(customer, String(req.params.id))].set({ ...address, line2: address.line2 });
+    await customer.save();
+    res.json(view(customer));
+  });
+
+  router.delete("/addresses/:id", needLogin, async (req, res) => {
+    const customer = await load(res.locals.customerId);
+    customer.addressBook.splice(addressIndex(customer, String(req.params.id)), 1);
     await customer.save();
     res.json(view(customer));
   });
@@ -257,6 +300,50 @@ export function accountRoutes({
     const order = Number.isInteger(number) ? await Order.findOne({ number, customer: res.locals.customerId }).lean() : null;
     if (!order) throw HttpError.notFound("Order not found.", "ORDER_NOT_FOUND");
     res.json({ order: publicOrder(order as unknown as OrderDoc) });
+  });
+
+  // "Download invoice" in My Account: the order's invoice as a PDF. Only the shopper's own orders, and only
+  // once the order has been Delivered (and its money not sent back): until then there is nothing to invoice.
+  const invoiceLimiter = createLimiter(env, { windowMinutes: 15, max: 30, message: "Too many invoice downloads. Please try again in a few minutes." });
+  router.get("/orders/:number/invoice", invoiceLimiter, needLogin, async (req, res) => {
+    const number = Number(req.params.number);
+    const order = Number.isInteger(number) ? await Order.findOne({ number, customer: res.locals.customerId }).lean() : null;
+    if (!order) throw HttpError.notFound("Order not found.", "ORDER_NOT_FOUND");
+    if (!canDownloadInvoice(order)) {
+      throw HttpError.conflict("The invoice is ready once your order has been delivered.", "INVOICE_NOT_AVAILABLE");
+    }
+    const pdf = await renderInvoice(invoiceModel(toEmailOrder(order as unknown as OrderDoc), await getSettings()));
+    res.set({
+      "Content-Type": "application/pdf",
+      "Content-Length": String(pdf.length),
+      "Content-Disposition": `attachment; filename="Invoice-${order.number}.pdf"`,
+      "Cache-Control": "private, no-store",
+    });
+    res.end(pdf);
+  });
+
+  // "Return" in My Account → Orders: the popup form sends a return request (a multipart form: name, email,
+  // orderReference, message and, optionally, a receipt or invoice in the field "file") for one of the shopper's own
+  // orders, once it has been Delivered. It lands in the admin's Returns screen; nothing is emailed.
+  const returnLimiter = createLimiter(env, { windowMinutes: 60, max: 10, message: "You have sent several return requests just now. Please try again a little later." });
+  router.post("/orders/:number/return", returnLimiter, needLogin, takeReceipt, async (req, res) => {
+    const number = Number(req.params.number);
+    const order = Number.isInteger(number) ? await Order.findOne({ number, customer: res.locals.customerId }).lean() : null;
+    if (!order) throw HttpError.notFound("Order not found.", "ORDER_NOT_FOUND");
+    if (!canRequestReturn(order)) {
+      throw HttpError.conflict("A return can be requested once your order has been delivered.", "RETURN_NOT_AVAILABLE");
+    }
+    const body = parse(returnBody, req.body);
+    let attachment: { filename: string; contentType: string; size: number; data: Buffer } | undefined;
+    if (req.file) {
+      const kind = sniffFile(req.file.buffer);
+      if (!kind) {
+        throw HttpError.badRequest("Please choose a PDF, JPG, PNG or WebP file.", [{ path: "file", message: "Please choose a PDF, JPG, PNG or WebP file." }], "UNSUPPORTED_FILE");
+      }
+      attachment = { filename: cleanFilename(req.file.originalname, kind.extension), contentType: kind.contentType, size: req.file.size, data: req.file.buffer };
+    }
+    await ReturnRequest.create({ ...body, order: order.number, customer: res.locals.customerId, ...(attachment && { attachment }) });
+    res.status(201).json({ status: "return_requested" });
   });
 
   // "Pay now" on an order in My Account that is still waiting for its payment (the shopper closed the

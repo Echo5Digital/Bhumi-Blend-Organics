@@ -96,7 +96,8 @@ export function adminCustomerRoutes(): Router {
       const customers = await Customer.find().lean();
       for (const customer of customers) {
         const entry = byCustomer.get(String(customer._id));
-        const shipping = customer.addresses?.shipping;
+        // Where they are: their first saved address (the order's address when they have none).
+        const shipping = customer.addressBook?.[0];
         const orders = entry?.orders ?? 0;
         const totalSpend = round2(entry?.spend ?? 0);
         rows.push({

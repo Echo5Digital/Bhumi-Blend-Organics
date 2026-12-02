@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { deliveryProgress, fetchOrders, orderStatusLabel, startOrderPayment, type AccountOrder } from "@/lib/account";
+import { canDownloadInvoice, canRequestReturn, deliveryProgress, downloadInvoice, fetchOrders, orderStatusLabel, startOrderPayment, type AccountOrder } from "@/lib/account";
 import { ApiError } from "@/lib/api";
 import { logout, useSession } from "@/lib/auth";
 import { formatAddress, payForOrder, rupees, type PaymentParams } from "@/lib/checkout";
 import type { RazorpaySuccess } from "@/lib/razorpay";
 import { DeliveryTracker } from "./DeliveryTracker";
-import { errorBox, primaryButton, sectionHeading, successBox } from "./ui";
+import { ReturnDialog } from "./ReturnDialog";
+import { errorBox, primaryButton, secondaryButton, sectionHeading, successBox } from "./ui";
 
 type State =
   | { status: "loading" }
@@ -25,7 +26,8 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "lo
 // still waiting for its payment (the shopper left the pay step, or closed the
 // Razorpay window) has a "Pay now" button under it that opens Razorpay again.
 export function OrdersView() {
-  const token = useSession()?.token;
+  const session = useSession();
+  const token = session?.token;
   const [state, setState] = useState<State>({ status: "loading" });
   // Bumped after a payment so the list is fetched again (the order is "Processing" now).
   const [reloadKey, setReloadKey] = useState(0);
@@ -33,6 +35,10 @@ export function OrdersView() {
   const [paying, setPaying] = useState<number | null>(null);
   const [notice, setNotice] = useState<{ number: number; text: string; tone: "info" | "error" } | null>(null);
   const [unconfirmed, setUnconfirmed] = useState<Unconfirmed | null>(null);
+  // Which order's invoice is being prepared (its button is busy).
+  const [invoicing, setInvoicing] = useState<number | null>(null);
+  // The order whose "Return" popup is open.
+  const [returning, setReturning] = useState<AccountOrder | null>(null);
 
   useEffect(() => {
     if (!token) return;
@@ -89,6 +95,27 @@ export function OrdersView() {
       say(error instanceof ApiError ? error.message : "We couldn't start the payment just now. Please try again.");
     } finally {
       setPaying(null);
+    }
+  }
+
+  async function getInvoice(order: AccountOrder) {
+    if (!token || invoicing !== null) return;
+    setInvoicing(order.number);
+    setNotice(null);
+    try {
+      await downloadInvoice(token, order.number);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        logout(); // the login ran out: AccountShell shows the login form
+        return;
+      }
+      setNotice({
+        number: order.number,
+        text: error instanceof ApiError ? error.message : "We couldn't prepare your invoice. Please try again.",
+        tone: "error",
+      });
+    } finally {
+      setInvoicing(null);
     }
   }
 
@@ -193,6 +220,31 @@ export function OrdersView() {
                         {order.tracking.trackingNumber}
                       </p>
                     )}
+
+                    {/* Once the shop has marked the order Delivered: Return (opens a form) and the invoice as a PDF, at the bottom of the opened order. */}
+                    {canDownloadInvoice(order) && (
+                      <div className="flex flex-wrap justify-end gap-2">
+                        {canRequestReturn(order) && (
+                          <button type="button" onClick={() => setReturning(order)} className={`${secondaryButton} !h-9 gap-1.5 !px-4 !text-[11px] !tracking-[0.1em]`}>
+                            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+                            </svg>
+                            Return
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => getInvoice(order)}
+                          disabled={invoicing !== null}
+                          className={`${secondaryButton} !h-9 gap-1.5 !px-4 !text-[11px] !tracking-[0.1em] disabled:cursor-not-allowed disabled:opacity-60`}
+                        >
+                          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" />
+                          </svg>
+                          {invoicing === order.number ? "Preparing…" : "Download invoice"}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </details>
 
@@ -213,6 +265,10 @@ export function OrdersView() {
             );
           })}
         </ul>
+      )}
+
+      {returning && session && (
+        <ReturnDialog key={returning.number} order={returning} name={session.customer.displayName} email={session.customer.email} token={session.token} onClose={() => setReturning(null)} />
       )}
     </>
   );

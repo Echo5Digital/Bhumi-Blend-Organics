@@ -179,6 +179,54 @@ textarea {
   background: var(--accent-wash);
   color: var(--accent-ink);
 }
+/* The red bell: a return request nobody has looked at yet (Shell.tsx). Only there while there is one. */
+.adminbar .bell {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-right: 6px;
+  border-radius: 50%;
+  color: #d92d20;
+}
+.adminbar .bell:hover {
+  background: #fdecea;
+}
+.adminbar .bell .icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.adminbar .bell .bell-count {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  min-width: 18px;
+  padding: 0 5px;
+  border: 2px solid var(--surface);
+  border-radius: 10px;
+  box-sizing: content-box;
+  background: #d92d20;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+}
+.unseen-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #d92d20;
+  vertical-align: middle;
+}
 .adminbar .user {
   display: flex;
   align-items: center;

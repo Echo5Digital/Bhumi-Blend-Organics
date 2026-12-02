@@ -28,7 +28,7 @@ export function Dashboard() {
         </Link>
         , manage your{" "}
         <Link href="/my-account/addresses" className={textLink}>
-          shipping and billing addresses
+          addresses
         </Link>
         , and{" "}
         <Link href="/my-account/account-details" className={textLink}>

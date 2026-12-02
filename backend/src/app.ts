@@ -12,6 +12,7 @@ import { adminCouponRoutes } from "./routes/admin/coupons.js";
 import { adminCustomerRoutes } from "./routes/admin/customers.js";
 import { adminOrderRoutes } from "./routes/admin/orders.js";
 import { adminMessageRoutes } from "./routes/admin/messages.js";
+import { adminReturnRoutes } from "./routes/admin/returns.js";
 import { adminUserRoutes } from "./routes/admin/users.js";
 import { adminProductRoutes } from "./routes/admin/products.js";
 import { adminReportRoutes } from "./routes/admin/reports.js";
@@ -123,6 +124,7 @@ export function createApp({
   admin.use("/reports", adminReportRoutes());
   admin.use("/reviews", adminReviewRoutes(notifier));
   admin.use("/messages", adminMessageRoutes());
+  admin.use("/returns", adminReturnRoutes());
   admin.use("/users", adminUserRoutes(env));
   admin.use("/settings", adminSettingsRoutes(notifier));
   admin.use("/emails", adminEmailRoutes({ env, mailer }));

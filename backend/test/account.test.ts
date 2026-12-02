@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { Customer } from "../src/models/Customer.js";
 import { Order } from "../src/models/Order.js";
 import { PendingRegistration } from "../src/models/PendingRegistration.js";
+import { adoptLegacyAddresses } from "../src/services/addressBook.js";
 import { startRegistration } from "../src/services/registration.js";
 import { adminHeader, fakeGateway, fakeMailer, placeOrderWithoutAccount, startTestApp, validAddress } from "./helpers.js";
 
@@ -44,7 +45,7 @@ describe("registering", () => {
       firstName: "Echo",
       lastName: "Dev",
       displayName: "Echo Dev",
-      addresses: {},
+      addressBook: [],
     });
     expect(typeof response.body.token).toBe("string");
     // The password and its hash never come back.
@@ -374,27 +375,139 @@ describe("account details", () => {
   });
 });
 
-describe("address book", () => {
-  it("saves shipping and billing addresses separately", async () => {
+// My Account → Address: a plain list of saved addresses (no shipping / billing types).
+describe("saved addresses", () => {
+  const pune = { ...validAddress, firstName: "Meera", city: "Pune", state: "Maharashtra", pin: "411001" };
+
+  it("saves an address, then another one, and keeps them in the order they were added", async () => {
     const { body } = await register();
     const auth = bearer(body.token);
-    await ctx.api.put("/api/account/addresses/shipping").set(auth).send(validAddress).expect(200);
-    const saved = await ctx.api.put("/api/account/addresses/billing").set(auth).send({ ...validAddress, city: "Pune", state: "Maharashtra", pin: "411001" }).expect(200);
-    expect(saved.body.customer.addresses.shipping).toMatchObject({ city: "Kochi", phone: "9876543210" });
-    expect(saved.body.customer.addresses.billing).toMatchObject({ city: "Pune", state: "Maharashtra" });
+    const first = await ctx.api.post("/api/account/addresses").set(auth).send(validAddress).expect(201);
+    expect(first.body.customer.addressBook).toHaveLength(1);
+    expect(first.body.customer.addressBook[0]).toMatchObject({ firstName: "Asha", city: "Kochi", phone: "9876543210", country: "India" });
+    expect(typeof first.body.customer.addressBook[0].id).toBe("string");
+
+    const second = await ctx.api.post("/api/account/addresses").set(auth).send(pune).expect(201);
+    expect(second.body.customer.addressBook.map((a: { city: string }) => a.city)).toEqual(["Kochi", "Pune"]);
 
     const me = await ctx.api.get("/api/account/me").set(auth).expect(200);
-    expect(me.body.customer.addresses.shipping.line1).toBe("12 Temple Road");
+    expect(me.body.customer.addressBook.map((a: { city: string }) => a.city)).toEqual(["Kochi", "Pune"]);
   });
 
-  it("validates the address and the kind", async () => {
+  it("starts with an empty list", async () => {
+    const { body } = await register();
+    expect(body.customer.addressBook).toEqual([]);
+  });
+
+  it("changes one address and leaves the others alone, even to clear its apartment line", async () => {
     const { body } = await register();
     const auth = bearer(body.token);
-    const bad = await ctx.api.put("/api/account/addresses/shipping").set(auth).send({ ...validAddress, pin: "12" });
+    await ctx.api.post("/api/account/addresses").set(auth).send({ ...validAddress, line2: "Flat 4B" }).expect(201);
+    const both = await ctx.api.post("/api/account/addresses").set(auth).send(pune).expect(201);
+    const [kochi, mumbai] = both.body.customer.addressBook as { id: string; line2?: string }[];
+    expect(kochi.line2).toBe("Flat 4B");
+
+    const changed = await ctx.api.put(`/api/account/addresses/${kochi.id}`).set(auth).send({ ...validAddress, line1: "99 New Road" }).expect(200);
+    const list = changed.body.customer.addressBook as { id: string; line1: string; line2?: string; city: string }[];
+    expect(list.map((a) => a.id)).toEqual([kochi.id, mumbai.id]); // same ids, same order
+    expect(list[0]).toMatchObject({ line1: "99 New Road", city: "Kochi" });
+    expect(list[0].line2).toBeUndefined(); // the old "Flat 4B" is gone
+    expect(list[1].city).toBe("Pune");
+  });
+
+  it("deletes one address and keeps the rest", async () => {
+    const { body } = await register();
+    const auth = bearer(body.token);
+    await ctx.api.post("/api/account/addresses").set(auth).send(validAddress).expect(201);
+    const both = await ctx.api.post("/api/account/addresses").set(auth).send(pune).expect(201);
+    const [kochi, mumbai] = both.body.customer.addressBook as { id: string }[];
+
+    const after = await ctx.api.delete(`/api/account/addresses/${kochi.id}`).set(auth).expect(200);
+    expect(after.body.customer.addressBook.map((a: { id: string }) => a.id)).toEqual([mumbai.id]);
+    expect((await ctx.api.delete(`/api/account/addresses/${kochi.id}`).set(auth)).status).toBe(404); // already gone
+  });
+
+  it("validates the address", async () => {
+    const { body } = await register();
+    const auth = bearer(body.token);
+    const bad = await ctx.api.post("/api/account/addresses").set(auth).send({ ...validAddress, pin: "12" });
     expect(bad.status).toBe(400);
     expect(bad.body.error.details[0].path).toBe("pin");
-    expect((await ctx.api.put("/api/account/addresses/home").set(auth).send(validAddress)).status).toBe(400);
-    expect((await ctx.api.put("/api/account/addresses/shipping").send(validAddress)).status).toBe(401);
+    expect((await ctx.api.get("/api/account/me").set(auth)).body.customer.addressBook).toEqual([]); // nothing was saved
+  });
+
+  it("keeps at most 10 addresses", async () => {
+    const { body } = await register();
+    const auth = bearer(body.token);
+    for (let index = 0; index < 10; index += 1) await ctx.api.post("/api/account/addresses").set(auth).send(validAddress).expect(201);
+    const eleventh = await ctx.api.post("/api/account/addresses").set(auth).send(validAddress);
+    expect(eleventh.status).toBe(400);
+    expect(eleventh.body.error.code).toBe("TOO_MANY_ADDRESSES");
+  });
+
+  it("needs a login, and only ever touches the logged-in shopper's own addresses", async () => {
+    expect((await ctx.api.post("/api/account/addresses").send(validAddress)).status).toBe(401);
+    expect((await ctx.api.delete("/api/account/addresses/abc")).status).toBe(401);
+
+    const mine = await register();
+    const saved = await ctx.api.post("/api/account/addresses").set(bearer(mine.body.token)).send(validAddress).expect(201);
+    const id = saved.body.customer.addressBook[0].id as string;
+
+    const other = await register({ email: "other@example.com" });
+    const otherAuth = bearer(other.body.token);
+    expect((await ctx.api.put(`/api/account/addresses/${id}`).set(otherAuth).send(pune)).status).toBe(404);
+    expect((await ctx.api.delete(`/api/account/addresses/${id}`).set(otherAuth)).status).toBe(404);
+    expect((await ctx.api.delete("/api/account/addresses/not-an-id").set(otherAuth)).status).toBe(404);
+
+    const still = await ctx.api.get("/api/account/me").set(bearer(mine.body.token)).expect(200);
+    expect(still.body.customer.addressBook).toHaveLength(1);
+  });
+});
+
+// Customers from before the address list had one "shipping" and one "billing" address; the server copies them into the list when it starts.
+describe("copying the old shipping and billing addresses into the list", () => {
+  const stored = { firstName: "Asha", lastName: "Nair", country: "India", line1: "12 Temple Road", city: "Kochi", state: "Kerala", pin: "682001", phone: "9876543210" };
+  const make = (email: string, addresses: object) =>
+    Customer.collection.insertOne({ email, firstName: "Old", lastName: "Customer", passwordHash: "x", isActive: true, addresses });
+  const listOf = async (email: string) => ((await Customer.findOne({ email }))?.addressBook ?? []).map((a) => `${a.city}`);
+
+  it("moves a shipping and a different billing address, in that order", async () => {
+    await make("both@example.com", { shipping: stored, billing: { ...stored, city: "Pune", pin: "411001" } });
+    expect(await adoptLegacyAddresses()).toBe(1);
+    expect(await listOf("both@example.com")).toEqual(["Kochi", "Pune"]);
+  });
+
+  it("does not copy a billing address that is the same as the shipping one", async () => {
+    await make("same@example.com", { shipping: stored, billing: { ...stored } });
+    await adoptLegacyAddresses();
+    expect(await listOf("same@example.com")).toEqual(["Kochi"]);
+  });
+
+  it("moves a lone billing address too, and gives each address its own id", async () => {
+    await make("billing@example.com", { billing: stored });
+    await make("two@example.com", { shipping: stored, billing: { ...stored, city: "Pune" } });
+    await adoptLegacyAddresses();
+    expect(await listOf("billing@example.com")).toEqual(["Kochi"]);
+    const two = await Customer.findOne({ email: "two@example.com" });
+    expect(new Set(two?.addressBook.map((a) => String(a._id))).size).toBe(2);
+  });
+
+  it("leaves customers with nothing saved, and customers who already have a list, alone; and is safe to run again", async () => {
+    await make("none@example.com", {});
+    await Customer.create({ email: "new@example.com", firstName: "New", lastName: "One", passwordHash: "x", addressBook: [{ ...stored, city: "Delhi" }] });
+    await make("legacy@example.com", { shipping: stored });
+    expect(await adoptLegacyAddresses()).toBe(1);
+    expect(await adoptLegacyAddresses()).toBe(0); // nothing left to move
+    expect(await listOf("none@example.com")).toEqual([]);
+    expect(await listOf("new@example.com")).toEqual(["Delhi"]);
+    expect(await listOf("legacy@example.com")).toEqual(["Kochi"]);
+  });
+
+  it("keeps the old fields in the database untouched", async () => {
+    await make("keep@example.com", { shipping: stored });
+    await adoptLegacyAddresses();
+    const raw = await Customer.collection.findOne({ email: "keep@example.com" });
+    expect(raw?.addresses?.shipping?.city).toBe("Kochi");
   });
 });
 

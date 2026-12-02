@@ -19,7 +19,8 @@ type CustomerDetail = {
     emailVerified: boolean;
     registeredAt?: string;
     lastLoginAt?: string;
-    addresses: { shipping?: Address; billing?: Address };
+    /** The addresses the customer saved in My Account → Address, in the order they added them. */
+    addressBook: Address[];
   };
   stats: { orders: number; totalSpend: number; averageOrderValue: number };
   orders: { number: number; createdAt: string; status: OrderStatus; total: number; itemCount: number }[];
@@ -41,7 +42,7 @@ function AddressCard({ title, address }: { title: string; address?: Address }) {
           {address.phone}
         </address>
       ) : (
-        <p className="hint" style={{ marginTop: 0 }}>Not set up.</p>
+        <p className="hint" style={{ marginTop: 0 }}>No address saved.</p>
       )}
     </div>
   );
@@ -165,8 +166,13 @@ export function CustomerPage() {
           </section>
           <section className="card">
             <div className="body stack">
-              <AddressCard title="Billing address" address={customer.addresses.billing} />
-              <AddressCard title="Shipping address" address={customer.addresses.shipping} />
+              {(customer.addressBook ?? []).length === 0 ? (
+                <AddressCard title="Address" />
+              ) : (
+                customer.addressBook.map((address, index) => (
+                  <AddressCard key={index} title={customer.addressBook.length > 1 ? `Address ${index + 1}` : "Address"} address={address} />
+                ))
+              )}
             </div>
           </section>
         </aside>

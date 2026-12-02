@@ -176,5 +176,24 @@ export type MessageRow = {
 };
 export type MessageList = Paged<MessageRow> & { counts: { all: number; new: number; read: number } };
 
+/** A return request sent with the "Return" button on a delivered order (Returns screen). */
+export type ReturnRow = {
+  id: string;
+  /** The number of the order it is about. */
+  order: number;
+  name: string;
+  email: string;
+  /** What the shopper typed as the order reference; empty when they left it. */
+  orderReference: string;
+  message: string;
+  /** A receipt or invoice they attached (opened with "View file"), or null. */
+  attachment: { filename: string; contentType: string; size: number } | null;
+  isHandled: boolean;
+  /** False until the Returns screen has shown it (the red bell counts these). */
+  isSeen: boolean;
+  createdAt: string;
+};
+export type ReturnList = Paged<ReturnRow> & { counts: { all: number; new: number; handled: number; /** Not looked at yet: the red bell in the top bar. */ unseen: number } };
+
 /** A person who can log in to the admin panel (Users screen). `isYou` marks the one who is logged in. */
 export type AdminUserRow = { id: string; name: string; email: string; role: string; isActive: boolean; lastLoginAt?: string; createdAt: string; isYou: boolean };

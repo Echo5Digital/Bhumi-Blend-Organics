@@ -17,8 +17,12 @@ export type Customer = {
   firstName: string;
   lastName: string;
   displayName: string;
-  addresses: { shipping?: StoredAddress; billing?: StoredAddress };
+  /** The addresses saved in My Account → Address, oldest first. Missing on a login saved before the list existed. */
+  addressBook?: SavedAddress[];
 };
+
+/** A saved address and the id the backend gave it (for editing or deleting it). */
+export type SavedAddress = StoredAddress & { id: string };
 
 export type Session = { token: string; customer: Customer };
 
