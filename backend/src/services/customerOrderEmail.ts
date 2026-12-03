@@ -30,7 +30,7 @@ import {
 } from "./emailParts.js";
 import type { NewOrderEmailSettings } from "./newOrderEmail.js";
 
-// The "Order received" email: what the shopper gets right after they place an order (Settings → Emails →
+// The "Order received" email: what the shopper gets right after they place an order (Emails →
 // Order received in the admin). It goes to the address they gave at checkout. Same look as the owner's
 // "New order" email (both are built from emailParts.ts), but written for the customer.
 

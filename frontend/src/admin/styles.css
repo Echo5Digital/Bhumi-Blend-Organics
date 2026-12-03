@@ -834,7 +834,7 @@ table.list tbody tr:hover td.row-icon {
   cursor: not-allowed;
 }
 
-/* Settings > Emails: the live preview of an email */
+/* Emails: the live preview of an email */
 .email-preview {
   max-width: 760px;
   padding: 16px;

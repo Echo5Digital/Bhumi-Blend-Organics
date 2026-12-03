@@ -4,9 +4,8 @@ import { ErrorNotice, Loading, Notice, PageTitle, useTitle } from "../components
 import { ApiError, api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useApi } from "../lib/useApi";
-import { SettingsTabs } from "./Settings";
 
-// Settings → Emails: the emails the shop sends. Five of them:
+// Emails (its own item in the admin menu): the emails the shop sends. Five of them:
 //   "New order"       goes to the shop owner when an order is placed (the recipients are set here)
 //   "Order received"  goes to the customer who placed the order
 //   "Failed order"    goes to the customer when the payment for their order fails
@@ -53,8 +52,7 @@ export function EmailsList() {
   const { data, error } = useApi<{ emails: EmailSummary[]; emailConfigured: boolean }>("/admin/emails");
   return (
     <div className="page">
-      <PageTitle title="Settings" />
-      <SettingsTabs />
+      <PageTitle title="Emails" />
       <ErrorNotice error={error} />
       {!data && !error && <Loading />}
       {data && (
@@ -80,7 +78,7 @@ export function EmailsList() {
                   {data.emails.map((email) => (
                     <tr key={email.key}>
                       <td>
-                        <Link to={`/settings/emails/${email.key}`} className="strong">
+                        <Link to={`/emails/${email.key}`} className="strong">
                           {email.title}
                         </Link>
                         <div className="muted">{email.description}</div>
@@ -90,7 +88,7 @@ export function EmailsList() {
                         <span className={`badge ${email.enabled ? "completed" : "pending"}`}>{email.enabled ? "Enabled" : "Disabled"}</span>
                       </td>
                       <td className="num">
-                        <Link to={`/settings/emails/${email.key}`} className="btn">
+                        <Link to={`/emails/${email.key}`} className="btn">
                           Manage
                         </Link>
                       </td>
@@ -192,7 +190,7 @@ function NewOrderForm({ initial }: { initial: Payload }) {
   return (
     <>
       <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "6px 0 4px" }}>
-        <Link to="/settings/emails" className="icon-button" aria-label="Back to all emails" title="Back to all emails">
+        <Link to="/emails" className="icon-button" aria-label="Back to all emails" title="Back to all emails">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M15 5l-7 7 7 7" />
           </svg>
@@ -346,15 +344,14 @@ function NewOrderForm({ initial }: { initial: Payload }) {
   );
 }
 
-/** One email's screen (/settings/emails/new-order, /order-received, /failed-order, /welcome or /reset-password). */
+/** One email's screen (/emails/new-order, /order-received, /failed-order, /welcome or /reset-password). */
 export function EmailScreen() {
   const { kind } = useParams();
   const { data, error } = useApi<Payload>(`/admin/emails/${encodeURIComponent(kind ?? "")}`);
   useTitle(data?.title ?? "Email");
   return (
     <div className="page">
-      <PageTitle title="Settings" />
-      <SettingsTabs />
+      <PageTitle title="Emails" />
       <ErrorNotice error={error} />
       {!data && !error && <Loading />}
       {/* keyed by the email, so moving between them never carries one's text over to another */}

@@ -27,7 +27,7 @@ import {
 import type { NewOrderEmailSettings } from "./newOrderEmail.js";
 
 // The "Failed order" email: what the shopper gets when the payment for their order doesn't go through
-// (Settings → Emails → Failed order in the admin). It goes to the address they gave at checkout and tells
+// (Emails → Failed order in the admin). It goes to the address they gave at checkout and tells
 // them to come back and try another way to pay. Same look as the other emails (all built from
 // emailParts.ts); the wording of the first lines follows the shop's WooCommerce email.
 

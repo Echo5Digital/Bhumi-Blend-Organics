@@ -53,7 +53,7 @@ const schema = z.object({
   MAIL_FROM: optionalText,
   /**
    * Who gets the "New order" email (comma separated). Only the default: whatever is saved in the admin
-   * (Settings → Emails → New order) wins. Without either, no new-order email is sent.
+   * (Emails → New order) wins. Without either, no new-order email is sent.
    */
   ORDER_NOTIFY_EMAILS: optionalText,
 

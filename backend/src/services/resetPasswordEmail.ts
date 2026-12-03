@@ -8,7 +8,7 @@ import { RESET_MINUTES } from "./passwordReset.js";
 import type { WelcomeCustomer } from "./welcomeEmail.js";
 
 // The "Reset password" email: what a shopper gets after choosing "Forgot your password?" on the login form
-// (Settings → Emails → Reset password in the admin). It goes to the address they typed and carries the link where
+// (Emails → Reset password in the admin). It goes to the address they typed and carries the link where
 // they choose a new password. Same look as the other emails (all built from emailParts.ts); the wording follows
 // the shop's WooCommerce email. Unlike the others it can't be switched off in the admin: a shopper who has
 // forgotten their password would have no other way back in.

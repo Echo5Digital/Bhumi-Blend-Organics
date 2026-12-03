@@ -23,7 +23,7 @@ const settingSchema = new Schema(
     /** A product with this many left (or fewer) counts as "low in stock". */
     lowStockThreshold: { type: Number, min: 0, default: 2 },
     /**
-     * Settings → Emails → New order (see services/newOrderEmail.ts). Deliberately NOT part of
+     * Emails → New order (see services/newOrderEmail.ts). Deliberately NOT part of
      * `getSettings()`: the shop's public settings must never carry the owner's email addresses.
      */
     newOrderEmail: {
@@ -36,7 +36,7 @@ const settingSchema = new Schema(
       /** "html" (the designed email) or "plain" (text only). Called `format` because a nested `type` key confuses Mongoose. */
       format: { type: String, enum: ["html", "plain"] },
     },
-    /** Settings → Emails → Order received (services/customerOrderEmail.ts): the email the shopper gets. No recipients: it goes to them. */
+    /** Emails → Order received (services/customerOrderEmail.ts): the email the shopper gets. No recipients: it goes to them. */
     customerOrderEmail: {
       enabled: { type: Boolean },
       subject: { type: String, trim: true },
@@ -44,7 +44,7 @@ const settingSchema = new Schema(
       additionalContent: { type: String, trim: true },
       format: { type: String, enum: ["html", "plain"] },
     },
-    /** Settings → Emails → Failed order (services/failedOrderEmail.ts): the email the shopper gets when their payment fails. No recipients: it goes to them. */
+    /** Emails → Failed order (services/failedOrderEmail.ts): the email the shopper gets when their payment fails. No recipients: it goes to them. */
     failedOrderEmail: {
       enabled: { type: Boolean },
       subject: { type: String, trim: true },
@@ -52,7 +52,7 @@ const settingSchema = new Schema(
       additionalContent: { type: String, trim: true },
       format: { type: String, enum: ["html", "plain"] },
     },
-    /** Settings → Emails → Order shipped (services/shippedOrderEmail.ts): the email the shopper gets when the order is marked Shipped. No recipients: it goes to them. */
+    /** Emails → Order shipped (services/shippedOrderEmail.ts): the email the shopper gets when the order is marked Shipped. No recipients: it goes to them. */
     shippedOrderEmail: {
       enabled: { type: Boolean },
       subject: { type: String, trim: true },
@@ -60,7 +60,7 @@ const settingSchema = new Schema(
       additionalContent: { type: String, trim: true },
       format: { type: String, enum: ["html", "plain"] },
     },
-    /** Settings → Emails → Order delivered (services/deliveredOrderEmail.ts): the email the shopper gets when the order is marked Delivered. No recipients: it goes to them. */
+    /** Emails → Order delivered (services/deliveredOrderEmail.ts): the email the shopper gets when the order is marked Delivered. No recipients: it goes to them. */
     deliveredOrderEmail: {
       enabled: { type: Boolean },
       subject: { type: String, trim: true },
@@ -68,14 +68,14 @@ const settingSchema = new Schema(
       additionalContent: { type: String, trim: true },
       format: { type: String, enum: ["html", "plain"] },
     },
-    /** Settings → Emails → Reset password (services/resetPasswordEmail.ts): the email with the "choose a new password" link. No recipients, and no `enabled`: it is always on. */
+    /** Emails → Reset password (services/resetPasswordEmail.ts): the email with the "choose a new password" link. No recipients, and no `enabled`: it is always on. */
     resetPasswordEmail: {
       subject: { type: String, trim: true },
       heading: { type: String, trim: true },
       additionalContent: { type: String, trim: true },
       format: { type: String, enum: ["html", "plain"] },
     },
-    /** Settings → Emails → New account (services/welcomeEmail.ts): the welcome email a new customer gets. No recipients: it goes to them. */
+    /** Emails → New account (services/welcomeEmail.ts): the welcome email a new customer gets. No recipients: it goes to them. */
     welcomeEmail: {
       enabled: { type: Boolean },
       subject: { type: String, trim: true },

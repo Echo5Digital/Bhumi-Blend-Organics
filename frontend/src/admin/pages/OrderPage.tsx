@@ -215,10 +215,10 @@ function OrderView({ number }: { number: string }) {
                     </button>
                   </div>
                   {status === "shipped" && (
-                    <p className="hint">The customer is emailed that the order has shipped, and sees it on their order in My Account. The email goes out once per order (it can be switched off in Settings → Emails).</p>
+                    <p className="hint">The customer is emailed that the order has shipped, and sees it on their order in My Account. The email goes out once per order (it can be switched off in Emails).</p>
                   )}
                   {status === "completed" && (
-                    <p className="hint">The customer is emailed that the order has been delivered, and sees it on their order in My Account. The email goes out once per order (it can be switched off in Settings → Emails).</p>
+                    <p className="hint">The customer is emailed that the order has been delivered, and sees it on their order in My Account. The email goes out once per order (it can be switched off in Emails).</p>
                   )}
                   {options.length === 0 && <p className="hint">A {order.status} order can't be changed any more.</p>}
                   {options.length > 0 && order.paymentStatus !== "paid" && <p className="hint">Not paid online yet. It can be marked Shipped, Delivered or Cancelled.</p>}

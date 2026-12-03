@@ -16,6 +16,8 @@ const icons = {
   menu: "M4 7h16M4 12h16M4 17h16",
   reviews: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z",
   messages: "M3.5 6h17v12h-17V6zM3.8 6.8L12 13l8.2-6.2",
+  // a paper plane: mail the shop sends (Messages keeps the envelope, for mail it receives)
+  emails: "M21.5 2.5L10.5 13.5M21.5 2.5l-6.8 19-4.2-8-8-4.2 19-6.8z",
   users: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6",
   returns: "M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11",
   bell: "M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0",
@@ -119,26 +121,20 @@ export function Shell() {
       ],
     },
     { label: "Customers", to: "/customers", icon: "customers", match: (path) => path.startsWith("/customers") },
+    // The emails the shop sends to its customers (and the owner): a menu item of its own, right after Customers.
+    { label: "Emails", to: "/emails", icon: "emails", match: (path) => path.startsWith("/emails") },
     { label: "Coupons", to: "/coupons", icon: "coupons", match: (path) => path.startsWith("/coupons") },
     { label: "Reports", to: "/reports", icon: "reports", match: (path) => path.startsWith("/reports") },
-    {
-      label: "Settings",
-      to: "/settings",
-      icon: "settings",
-      match: (path) => path.startsWith("/settings"),
-      submenu: [
-        { label: "General", to: "/settings" },
-        { label: "Emails", to: "/settings/emails" },
-      ],
-    },
     // Customers' product reviews waiting to be approved...
     { label: "Reviews", to: "/reviews", icon: "reviews", match: (path) => path.startsWith("/reviews"), badge: reviewsWaiting },
     // ...the messages sent through the blog's "Leave a Reply" form...
     { label: "Messages", to: "/messages", icon: "messages", match: (path) => path.startsWith("/messages"), badge: messagesNew },
     // ...the people who can log in to this admin...
     { label: "Users", to: "/users", icon: "users", match: (path) => path.startsWith("/users") },
-    // ...and, last, the return requests shoppers sent from My Account → Orders.
+    // ...the return requests shoppers sent from My Account → Orders...
     { label: "Returns", to: "/returns", icon: "returns", match: (path) => path.startsWith("/returns"), badge: returnsUnseen },
+    // ...and, last, the shop's settings.
+    { label: "Settings", to: "/settings", icon: "settings", match: (path) => path.startsWith("/settings") },
   ];
 
   return (

@@ -13,7 +13,7 @@ import { DEFAULT_RESET_HEADING, DEFAULT_RESET_SUBJECT, loadResetPasswordEmail, r
 import { DEFAULT_HEADING, DEFAULT_SUBJECT, PLACEHOLDERS, loadNewOrderEmail, parseRecipients, renderNewOrderEmail, sampleOrder, type NewOrderEmailSettings, type RenderContext } from "../../services/newOrderEmail.js";
 import { DEFAULT_WELCOME_HEADING, DEFAULT_WELCOME_SUBJECT, WELCOME_PLACEHOLDERS, loadWelcomeEmail, previewHtml, renderWelcomeEmail, sampleCustomer } from "../../services/welcomeEmail.js";
 
-// Settings → Emails in the admin. Seven emails, each with the same screen: switch it on or off, its wording,
+// Emails in the admin. Seven emails, each with the same screen: switch it on or off, its wording,
 // a live preview of it built from made-up data, and a button that sends a test copy.
 //   new-order       goes to the shop owner (the recipients are set here)
 //   order-received  goes to the customer who placed the order

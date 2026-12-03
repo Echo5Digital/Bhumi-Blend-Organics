@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router";
 import { Shell } from "./components/Shell";
 import { PageTitle, useTitle } from "./components/ui";
 import { AuthProvider, useAuth } from "./lib/auth";
@@ -31,6 +31,11 @@ function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation();
   if (!token) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   return children;
+}
+
+function OldEmailAddress() {
+  const { kind } = useParams();
+  return <Navigate to={`/emails/${kind ?? ""}`} replace />;
 }
 
 function NotFound() {
@@ -67,14 +72,17 @@ export function App() {
             <Route path="products/export" element={<ProductExport />} />
             <Route path="products/:id" element={<ProductEdit />} />
             <Route path="customers" element={<Customers />} />
-            <Route path="customers/:id" element={<CustomerPage />} />
+                        <Route path="customers/:id" element={<CustomerPage />} />
             <Route path="coupons" element={<Coupons />} />
             <Route path="coupons/new" element={<CouponEdit />} />
             <Route path="coupons/:id" element={<CouponEdit />} />
             <Route path="reports" element={<Reports />} />
             <Route path="settings" element={<Settings />} />
-            <Route path="settings/emails" element={<EmailsList />} />
-            <Route path="settings/emails/:kind" element={<EmailScreen />} />
+            <Route path="emails" element={<EmailsList />} />
+            <Route path="emails/:kind" element={<EmailScreen />} />
+            {/* the emails used to be under Settings: old bookmarks still arrive */}
+            <Route path="settings/emails" element={<Navigate to="/emails" replace />} />
+            <Route path="settings/emails/:kind" element={<OldEmailAddress />} />
             <Route path="reviews" element={<Reviews />} />
             <Route path="messages" element={<Messages />} />
             <Route path="users" element={<Users />} />
