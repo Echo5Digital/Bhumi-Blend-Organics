@@ -407,17 +407,17 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "The result? A complexion that looks tired, uneven, and far from its best. A well-formulated post-monsoon skincare routine focused on brightening and repair can make a visible difference within weeks.",
+      text: "The result? A complexion that looks tired, uneven, and far from its best. A well-formulated [[post-monsoon skincare routine|/vitamin-c-serum-in-ayurveda-inspired-routines]] focused on brightening and repair can make a visible difference within weeks.",
     },
 
     { type: "h2", text: "How Vitamin C Serum for Pigmentation Works on Your Skin" },
     {
       type: "p",
-      text: "Vitamin C is one of the most well-researched ingredients in skincare science. As a potent antioxidant, topical vitamin C directly targets melanin overproduction, which is the root cause of dark spots, hyperpigmentation, melasma, and uneven skin tone.",
+      text: "Vitamin C is one of the most well-researched ingredients in skincare science. As a [[potent antioxidant|/do-ayurvedic-face-serums-really-work-ingredients-that-have-clinical-backing]], topical vitamin C directly targets melanin overproduction, which is the root cause of [[dark spots, hyperpigmentation, melasma|/how-to-pick-a-natural-serum-for-dark-spots]], and uneven skin tone.",
     },
     {
       type: "p",
-      text: "Here is what a quality Vitamin C brightening serum does at the skin level:",
+      text: "Here is what a quality [[Vitamin C brightening serum|/organic-vitamin-c-serum-vs-chemical-serums-what-are-you-really-putting-on-your-skin]] does at the skin level:",
     },
     {
       type: "ul",
@@ -425,7 +425,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
         "Inhibits tyrosinase, the enzyme responsible for excess melanin production",
         "Neutralizes free radicals caused by UV exposure and environmental pollution",
         "Stimulates collagen synthesis, improving skin texture and firmness",
-        "Accelerates cell turnover, helping fade acne scars and blemishes faster",
+        "Accelerates cell turnover, helping fade [[acne scars and blemishes|/product/natural-face-serum-for-dark-spots-india]] faster",
       ],
     },
     {
@@ -583,11 +583,11 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "That’s exactly why a structured festive season skin prep routine matters. Starting three weeks before the big events gives your skin enough time to detox, repair, and build that natural radiance everyone notices.",
+      text: "That’s exactly why a structured festive season skin prep routine matters. Starting three weeks before the big events gives your skin enough time to detox, repair, and build that [[natural radiance everyone notices|/glow-nourish-restore-ayurvedic-beauty-rituals-for-skin-and-scalp-health]].",
     },
     {
       type: "p",
-      text: "At Bhumi Blend, we believe skincare should work with your skin’s natural rhythm, not against it. Our plant-powered, carefully formulated products are designed to support every phase of your pre-festive skincare routine, so you walk into every celebration feeling confident in your own skin.",
+      text: "At Bhumi Blend, we believe skincare should work with your skin’s natural rhythm, not against it. Our plant-powered, carefully formulated products are designed to support every phase of your [[pre-festive skincare routine|/how-to-create-a-sustainable-skincare-routine]], so you walk into every celebration feeling confident in your own skin.",
     },
 
     { type: "h2", text: "Why You Need a 3 Week Skin Glow Routine Before the Festivities" },
@@ -616,7 +616,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "Exfoliate two to three times during this week, not daily. Over-exfoliating strips your skin barrier and causes more harm than good. Bhumi Blend’s naturally derived exfoliating products use plant-based ingredients that buff away dead cells without being harsh, making them ideal for winter season skin care when your skin is already more sensitive.",
+      text: "Exfoliate two to three times during this week, not daily. Over-exfoliating strips your skin barrier and causes more harm than good. Bhumi Blend’s [[naturally derived exfoliating products|/product/ayurvedic-exfoliation-glow-kit]] use plant-based ingredients that buff away dead cells without being harsh, making them ideal for [[winter season skin care|/how-to-manage-dryness-and-flaking-in-sensitive-skin]] when your skin is already more sensitive.",
     },
     { type: "h3", text: "Hydrate from Within" },
     {
@@ -643,7 +643,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     { type: "h3", text: "Introduce Brightening Treatments" },
     {
       type: "p",
-      text: "Skin brightening for holidays doesn’t require anything extreme. A vitamin C serum or a nourishing face mask with natural brightening agents can make a visible difference when used consistently for seven days.",
+      text: "[[Skin brightening for holidays|/product/brightening-clarifying-skin-care-range]] doesn’t require anything extreme. A vitamin C serum or a nourishing face mask with natural brightening agents can make a visible difference when used consistently for seven days.",
     },
     {
       type: "p",
@@ -776,13 +776,13 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "Whether your bumps are caused by bacteria or yeast, your skin deserves the right approach. Let’s break down exactly how to tell if your acne is fungal, what triggers each type, and how Bhumi Blend’s organic skincare products can support healthier, clearer skin through every season.",
+      text: "Whether your bumps are caused by bacteria or yeast, your skin deserves the [[right approach|/is-aloe-vera-gel-really-good-for-your-skin-and-hair]]. Let’s break down exactly how to tell if your acne is fungal, what triggers each type, and how Bhumi Blend’s [[organic skincare products|/how-to-create-a-sustainable-skincare-routine]] can support healthier, clearer skin through every season.",
     },
 
     { type: "h2", text: "What Is Fungal Acne and How Is It Different from Regular Acne?" },
     {
       type: "p",
-      text: "Regular acne, also known as acne vulgaris, is caused by bacteria (usually Cutibacterium acnes) clogging your pores along with excess oil and dead skin cells. It shows up as a mix of blackheads, whiteheads, cysts, and pimples of varying sizes.",
+      text: "Regular acne, also known as acne vulgaris, is caused by bacteria (usually Cutibacterium acnes) clogging your pores along with excess oil and dead skin cells. It shows up as a mix of [[blackheads, whiteheads, cysts|/lets-talk-about-blackheads-whiteheads-and-how-bhumi-blend-helps-you-heal-gently]], and pimples of varying sizes.",
     },
     {
       type: "p",
@@ -811,7 +811,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     { type: "h3", text: "Response to Acne Products" },
     {
       type: "p",
-      text: "If you have been using standard acne treatments like benzoyl peroxide or topical antibiotics for weeks with zero improvement, or if your skin is actually getting worse, that is a strong sign of fungal breakouts. Pityrosporum folliculitis does not respond to treatments designed for bacterial acne.",
+      text: "If you have been using [[standard acne treatments|/what-is-vegan-skincare-the-real-benefits-of-using-vegan-skincare-products]] like benzoyl peroxide or topical antibiotics for weeks with zero improvement, or if your skin is actually getting worse, that is a strong sign of fungal breakouts. Pityrosporum folliculitis does not respond to treatments designed for bacterial acne.",
     },
     { type: "h3", text: "Timing and Triggers" },
     {
@@ -944,18 +944,18 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
   ],
 
   "dark-underarms-real-causes-and-the-body-care-routine-to-fix-them": [
-    { type: "h2", text: "Dark Underarms: Real Causes and the Body Care Routine to Fix Them" },
+    { type: "h2", text: "Dark Underarms: Real Causes and the [[Body Care Routine|/product/brightening-clarifying-skin-care-range]] to Fix Them" },
     {
       type: "p",
       text: "Dark underarms can feel frustrating, especially when you want to wear sleeveless tops or raise your arms without a second thought. The good news is that underarm darkening is incredibly common and, in most cases, completely fixable with the right approach.",
     },
     {
       type: "p",
-      text: "Understanding why your underarms are darker than your natural skin tone is the first step. From there, building a consistent body care routine with the right products can make a real, visible difference. If you have been searching for how to get rid of dark underarms without harsh chemicals or expensive procedures, you are in the right place.",
+      text: "Understanding why your underarms are darker than your natural skin tone is the first step. From there, building a consistent body care routine with the right products can make a real, visible difference. If you have been searching for how to get rid of dark underarms without [[harsh chemicals|/benefits-of-using-paraben-free-skincare-products]] or expensive procedures, you are in the right place.",
     },
     {
       type: "p",
-      text: "Bhumi Blend specializes in Ayurvedic body care products designed to target exactly these kinds of skin concerns. Their approach combines traditional ingredient wisdom with everyday usability, so brightening your underarms becomes a simple part of your daily routine rather than an extra chore.",
+      text: "Bhumi Blend specializes in [[Ayurvedic body care products|/product-category/body]] designed to target exactly these kinds of skin concerns. Their approach combines traditional ingredient wisdom with everyday usability, so brightening your underarms becomes a simple part of your daily routine rather than an extra chore.",
     },
 
     { type: "h2", text: "What Actually Causes Dark Underarms?" },
@@ -981,7 +981,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     { type: "h3", text: "Dead Skin Cell Accumulation" },
     {
       type: "p",
-      text: "The underarm area does not get the same exfoliation attention as the rest of your body. Dead skin cells pile up, trapping dirt and product residue. This buildup creates a dull, darkened appearance that regular cleansing alone cannot fully address. Proper exfoliation is essential for underarm skin darkening prevention.",
+      text: "The underarm area does not get the same exfoliation attention as the rest of your body. Dead skin cells pile up, trapping dirt and product residue. This buildup creates a dull, darkened appearance that regular cleansing alone cannot fully address. [[Proper exfoliation is essential|/product/ayurvedic-exfoliation-glow-kit]] for underarm skin darkening prevention.",
     },
     { type: "h3", text: "Hormonal Changes and Medical Conditions" },
     {
@@ -1136,7 +1136,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     { type: "h2", text: "Why Your Skin Acts Up During Monsoon" },
     {
       type: "p",
-      text: "Humidity changes the entire game for your skin. When moisture levels in the air rise above 70-80%, your sebaceous glands start producing excess oil. This oil mixes with sweat, dirt, and dead skin cells, creating the perfect environment for clogged pores and breakouts.",
+      text: "Humidity changes the entire game for your skin. When moisture levels in the air rise above 70-80%, your sebaceous glands start producing excess oil. This oil mixes with sweat, dirt, and dead skin cells, creating the perfect environment for [[clogged pores and breakouts|/lets-talk-about-blackheads-whiteheads-and-how-bhumi-blend-helps-you-heal-gently]].",
     },
     {
       type: "p",
@@ -1150,7 +1150,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     { type: "h2", text: "The Ideal Monsoon Skincare Routine: Step by Step" },
     {
       type: "p",
-      text: "Building a lightweight skincare routine for the rainy season does not require ten different products. It requires the right ones, used consistently.",
+      text: "Building a [[lightweight skincare routine|/how-to-create-a-sustainable-skincare-routine]] for the rainy season does not require ten different products. It requires the right ones, used consistently.",
     },
     { type: "h3", text: "Start with a Gentle, Deep-Cleaning Cleanser" },
     {
@@ -1164,11 +1164,11 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     { type: "h3", text: "Use a Lightweight, Water-Based Moisturizer" },
     {
       type: "p",
-      text: "Skipping moisturizer because your skin feels oily is one of the biggest monsoon skincare mistakes. Dehydrated skin actually produces more oil to compensate. Choose a lightweight moisturizer that hydrates without sitting heavy on the surface.",
+      text: "Skipping moisturizer because your skin feels oily is one of the [[biggest monsoon skincare mistakes|/5-skincare-myths-you-can-let-go-of]]. Dehydrated skin actually produces more oil to compensate. Choose a lightweight moisturizer that hydrates without sitting heavy on the surface.",
     },
     {
       type: "p",
-      text: "Look for ingredients like hyaluronic acid, aloe vera, or niacinamide. Bhumi Blend’s moisturizers are formulated to deliver skin hydration during monsoon without clogging pores, making them a practical choice for the season.",
+      text: "Look for ingredients like hyaluronic acid, [[aloe vera|/is-aloe-vera-gel-really-good-for-your-skin-and-hair]], or niacinamide. Bhumi Blend’s moisturizers are formulated to deliver skin hydration during monsoon without clogging pores, making them a practical choice for the season.",
     },
     { type: "h3", text: "Never Skip Sunscreen, Even on Cloudy Days" },
     {
@@ -1308,11 +1308,11 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
   "is-my-shampoo-making-my-dandruff-worse": [
     {
       type: "p",
-      text: "You have been using a dandruff shampoo for weeks, maybe even months, but the flaking and itching have not improved. In fact, they might be getting worse. If that sounds familiar, you are not alone. Millions of people deal with this exact frustration, and the problem is often hiding in plain sight inside your shampoo bottle.",
+      text: "You have been using a [[dandruff shampoo|/product/best-ayurvedic-shampoo-for-hair-fall]] for weeks, maybe even months, but the flaking and itching have not improved. In fact, they might be getting worse. If that sounds familiar, you are not alone. Millions of people deal with this exact frustration, and the problem is often hiding in plain sight inside your shampoo bottle.",
     },
     {
       type: "p",
-      text: "The truth is, not every anti-dandruff shampoo is created equal. Some are loaded with harsh chemicals that strip your scalp of its natural oils, triggering even more flaking and irritation over time. Others only mask the symptoms without addressing the root cause. Understanding what is actually happening on your scalp, and what your shampoo is doing to it, is the first step toward real dandruff relief.",
+      text: "The truth is, not every [[anti-dandruff shampoo|/product/aloe-pure-shampoo]] is created equal. Some are loaded with harsh chemicals that strip your scalp of its [[natural oils|/choose-best-ayurvedic-hair-oil-for-healthy-and-glowing-hair]], triggering even more [[flaking and irritation|/how-to-manage-dryness-and-flaking-in-sensitive-skin]] over time. Others only mask the symptoms without addressing the root cause. Understanding what is actually happening on your scalp, and what your shampoo is doing to it, is the first step toward real dandruff relief.",
     },
     {
       type: "p",
@@ -1519,7 +1519,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "The answer is nuanced, but the trend toward plant-based skincare products is rooted in real concerns. Synthetic chemicals, harsh preservatives, and artificial fragrances have been linked to irritation, hormonal disruption, and long-term skin damage. Brands like Bhumi Blend are leading the shift by formulating products with carefully selected natural ingredients for healthy skin, offering transparency that conventional skincare often lacks.",
+      text: "The answer is nuanced, but the trend toward [[plant-based skincare products|/what-is-vegan-skincare-the-real-benefits-of-using-vegan-skincare-products]] is rooted in real concerns. Synthetic chemicals, harsh preservatives, and artificial fragrances have been linked to irritation, hormonal disruption, and long-term skin damage. Brands like Bhumi Blend are leading the shift by formulating products with carefully selected natural ingredients for healthy skin, offering transparency that conventional skincare often lacks.",
     },
     {
       type: "p",
@@ -1553,11 +1553,11 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     { type: "h2", text: "Is Natural Skincare Safer for Your Skin? The Honest Answer" },
     {
       type: "p",
-      text: "For the majority of people, natural skincare products are gentler and less likely to cause chronic irritation. Synthetic preservatives like parabens, formaldehyde releasers, and certain alcohols can strip the skin barrier over time, leading to dryness, sensitivity, and breakouts.",
+      text: "For the majority of people, [[natural skincare products are gentler|/5-skincare-myths-you-can-let-go-of]] and less likely to cause chronic irritation. Synthetic preservatives like parabens, formaldehyde releasers, and certain alcohols can strip the skin barrier over time, leading to dryness, sensitivity, and breakouts.",
     },
     {
       type: "p",
-      text: "Paraben-free formulations, like those offered by Bhumi Blend, reduce the risk of endocrine disruption that some studies have associated with synthetic preservatives. Plant-based alternatives such as rosemary extract, vitamin E, and grapefruit seed extract can serve as effective natural preservatives without the same concerns.",
+      text: "[[Paraben-free formulations|/benefits-of-using-paraben-free-skincare-products]], like those offered by Bhumi Blend, reduce the risk of endocrine disruption that some studies have associated with synthetic preservatives. Plant-based alternatives such as rosemary extract, vitamin E, and grapefruit seed extract can serve as effective natural preservatives without the same concerns.",
     },
     {
       type: "p",
@@ -1699,7 +1699,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "Bhumi Blend’s Ayurvedic Anti-Aging Cream is built on exactly that philosophy. Crafted in Kerala using centuries-old Ayurvedic recipes and purely natural, chemical-free ingredients, this cream fights wrinkles, enhances elasticity, and improves firmness without any harsh side effects. It’s a return to what skincare was always meant to be: simple, effective, and safe for every skin type.",
+      text: "Bhumi Blend’s [[Ayurvedic Anti-Aging Cream|/product/ayurvedic-anti-aging-cream]] is built on exactly that philosophy. Crafted in Kerala using centuries-old Ayurvedic recipes and purely natural, chemical-free ingredients, this cream fights wrinkles, enhances elasticity, and improves firmness without any harsh side effects. It’s a return to what skincare was always meant to be: simple, effective, and safe for every skin type.",
     },
     {
       type: "p",
@@ -1713,11 +1713,11 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "Antioxidant-rich skincare for aging skin neutralizes free radicals, which are one of the biggest drivers of premature wrinkles. Natural collagen-boosting ingredients help rebuild the structural proteins your skin loses with age. And organic face oils deliver moisture that actually absorbs, rather than sitting on top of the skin and clogging pores.",
+      text: "[[Antioxidant-rich skincare for aging skin|/best-skin-care-for-aging-skin]] neutralizes free radicals, which are one of the biggest drivers of premature wrinkles. Natural collagen-boosting ingredients help rebuild the structural proteins your skin loses with age. And organic face oils deliver moisture that actually absorbs, rather than sitting on top of the skin and clogging pores.",
     },
     {
       type: "p",
-      text: "The best part? These ingredients have been used for centuries. Ayurvedic anti ageing skincare didn’t start in a lab. It started with generations of knowledge about how herbs, roots, and oils interact with the body. That foundation is exactly what Bhumi Blend draws from.",
+      text: "The best part? These ingredients have been used for centuries. [[Ayurvedic anti ageing skincare|/where-keralas-timeless-ayurvedic-secrets-meet-modern-skincare-science]] didn’t start in a lab. It started with generations of knowledge about how herbs, roots, and oils interact with the body. That foundation is exactly what Bhumi Blend draws from.",
     },
 
     { type: "h2", text: "The Power Behind Bhumi Blend’s Natural Ingredients for Anti Ageing" },
@@ -1863,7 +1863,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "An organic vitamin C serum takes a completely different approach. Instead of isolated chemicals, it delivers vitamin C the way nature intended, extracted from real plants and paired with botanicals that nourish your skin without the side effects. The difference is not just a marketing label. It changes what actually happens at the surface of your skin and beneath it.",
+      text: "An [[organic vitamin C serum|/product/natural-face-serum-for-dark-spots-india]] takes a completely different approach. Instead of isolated chemicals, it delivers vitamin C the way nature intended, extracted from real plants and paired with botanicals that nourish your skin without the side effects. The difference is not just a marketing label. It changes what actually happens at the surface of your skin and beneath it.",
     },
     {
       type: "p",
@@ -2611,7 +2611,7 @@ export const blogArticles: Record<string, ArticleBlock[]> = {
     },
     {
       type: "p",
-      text: "Whether your hair is fine and oily, thick and dry, curly and frizzy, or color-treated and fragile, Bhumi Blend Pure Ayurvedic Hair Oil delivers the nourishment your strands need without the guesswork. It is a versatile, honest product built on real ingredients and real science rooted in nature.",
+      text: "Whether your hair is fine and oily, thick and dry, curly and frizzy, or color-treated and fragile, [[Bhumi Blend Pure Ayurvedic Hair|/product/best-ayurvedic-hair-oil]] Oil delivers the nourishment your strands need without the guesswork. It is a versatile, honest product built on real ingredients and real science rooted in nature.",
     },
 
     { type: "h2", text: "Quick Tips for Getting the Most Out of Your Hair Oil" },

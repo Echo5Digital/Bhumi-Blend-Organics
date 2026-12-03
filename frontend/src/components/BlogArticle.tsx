@@ -132,6 +132,11 @@ const headingId = (text: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
+// A heading may hold a "[[words|/address]]" link too (the live site links words inside a few headings). Its address
+// is made from the words only, as if the link were not there.
+const withoutLinks = (text: string) =>
+  text.replace(/\[\[(.+?)\]\]/g, (_, inner: string) => (inner.includes("|") ? inner.slice(0, inner.lastIndexOf("|")) : inner));
+
 function Block({ block }: { block: ArticleBlock }) {
   switch (block.type) {
     case "p":
@@ -143,19 +148,19 @@ function Block({ block }: { block: ArticleBlock }) {
     case "h2":
       return (
         <h2
-          id={headingId(block.text)}
+          id={headingId(withoutLinks(block.text))}
           className="mt-12 font-serif text-[26px] leading-tight font-bold whitespace-pre-line text-brand-gold-dark sm:text-[32px]"
         >
-          {block.text}
+          <Inline text={block.text} />
         </h2>
       );
     case "h3":
       return (
         <h3
-          id={headingId(block.text)}
+          id={headingId(withoutLinks(block.text))}
           className="mt-8 font-serif text-[20px] leading-snug font-bold text-[#8f6414] sm:text-[22px]"
         >
-          {block.text}
+          <Inline text={block.text} />
         </h3>
       );
     case "toc":
